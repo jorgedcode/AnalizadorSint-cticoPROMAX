@@ -26,7 +26,7 @@ namespace ArchivoDeTokens
         {
             InitializeComponent();
             CargarMatrizEnMemoria();
-            lblEquipo.Text = "Equipo\nHiram García Guerra. #23100161\nJorge Arturo Mata Camacho. #C21100514\nReynaldo Daniel Reyes Parra. #23100202\n\nVersión: 2.1.7.r.Cynthiactico";
+            lblEquipo.Text = "Equipo\nHiram García Guerra. #23100161\nJorge Arturo Mata Camacho. #C21100514\nReynaldo Daniel Reyes Parra. #23100202\n\nVersión: 2.1.7";
             rtxTokens.Text = "1\n";
             rtxLineasCodigo.Text = "1\n";
 
@@ -67,6 +67,48 @@ namespace ArchivoDeTokens
                     }
                 }
             }
+            ConfigurarPalabrasReservadasFuncionesEnMatriz();
+        }
+
+        private void ConfigurarPalabrasReservadasFuncionesEnMatriz()
+        {
+            if (matrizTransicion.Count == 0 || !matrizTransicion.ContainsKey(4)) return;
+
+            void AsegurarEstado(int estado, string colTransicion, string valTransicion, string fdcVal, string catVal)
+            {
+                var fila = new Dictionary<string, string>();
+                foreach (var kvp in matrizTransicion[4])
+                {
+                    fila[kvp.Key] = "148";
+                }
+                fila["FDC"] = fdcVal;
+                fila["CAT"] = catVal;
+                if (!string.IsNullOrEmpty(colTransicion))
+                {
+                    fila[colTransicion] = valTransicion;
+                }
+                matrizTransicion[estado] = fila;
+            }
+
+            // ACTIV -> PR26 (Estado 1 -A-> 2 -C-> 158 -T-> 159 -I-> 160 -V-> 161 -FDC-> 162 [ACEPTA, PR26])
+            if (matrizTransicion.ContainsKey(2)) matrizTransicion[2]["C"] = "158";
+            AsegurarEstado(158, "T", "159", "149", "");
+            AsegurarEstado(159, "I", "160", "149", "");
+            AsegurarEstado(160, "V", "161", "149", "");
+            AsegurarEstado(161, "", "", "162", "");
+            AsegurarEstado(162, "", "", "ACEPTA", "PR26");
+
+            // NADA -> PR27 (Estado 1 -N-> 59 -A-> 60 -D-> 163 -A-> 164 -FDC-> 165 [ACEPTA, PR27])
+            if (matrizTransicion.ContainsKey(60)) matrizTransicion[60]["D"] = "163";
+            AsegurarEstado(163, "A", "164", "149", "");
+            AsegurarEstado(164, "", "", "165", "");
+            AsegurarEstado(165, "", "", "ACEPTA", "PR27");
+
+            // DEVO -> PR28 (Estado 1 -D-> 20 -E-> 21 -V-> 166 -O-> 167 -FDC-> 168 [ACEPTA, PR28])
+            if (matrizTransicion.ContainsKey(21)) matrizTransicion[21]["V"] = "166";
+            AsegurarEstado(166, "O", "167", "149", "");
+            AsegurarEstado(167, "", "", "168", "");
+            AsegurarEstado(168, "", "", "ACEPTA", "PR28");
         }
 
 
@@ -90,14 +132,44 @@ namespace ArchivoDeTokens
             public ExcepcionSintactica(string msg) : base(msg) { }
         }
 
+        internal class ParametroFuncion
+        {
+            public string TokenId { get; set; }
+            public string Nombre { get; set; }
+            public string Tipo { get; set; }
+            public Simbolo SimboloRef { get; set; }
+        }
+
+        internal class PasoFuncion
+        {
+            public Simbolo SimboloDestino { get; set; }
+            public NodoExpresion Expresion { get; set; }
+            public bool EsRetorno { get; set; }
+            public bool EsLlamadaVoid { get; set; }
+        }
+
+        internal class FuncionInfo
+        {
+            public string TokenId { get; set; }
+            public string Nombre { get; set; }
+            public string TipoRetorno { get; set; }
+            public List<ParametroFuncion> Parametros { get; set; } = new List<ParametroFuncion>();
+            public List<PasoFuncion> Pasos { get; set; } = new List<PasoFuncion>();
+            public Simbolo SimboloFuncion { get; set; }
+            public bool TieneRetorno { get; set; }
+        }
+
         private int punteroSintactico = 0;
         private int _currentMemoryOffset = 0x1000;
         private string _ambitoActual = "Global";
+        private Dictionary<string, FuncionInfo> _funcionesDeclaradas = new Dictionary<string, FuncionInfo>();
+        private FuncionInfo _funcionActual = null;
         private List<TokenSintactico> tokensSintacticosObj = new List<TokenSintactico>();
         private List<ErrorSintactico> listaErroresSintacticos = new List<ErrorSintactico>();
         private StringBuilder traduccionSintactica = new StringBuilder();
         private StringBuilder trazaTopDown = new StringBuilder();
         private List<string> pasosTraza = new List<string>();
+        private ResultadoCodigoIntermedio _ultimoCodigoIntermedio = null;
 
         private void AsignarMemoria(Simbolo sim)
         {
@@ -107,7 +179,8 @@ namespace ArchivoDeTokens
             if (sim.Tipo == "COMP" || sim.Tipo == "FLOT") _currentMemoryOffset += 4;
             else if (sim.Tipo == "CAR") _currentMemoryOffset += 2;
             else if (sim.Tipo == "CAD") _currentMemoryOffset += 16;
-            else if (sim.Tipo == "BOOL") _currentMemoryOffset += 1;
+            else if (sim.Tipo == "BOOL" || sim.Tipo == "LOGI") _currentMemoryOffset += 1;
+            else if (sim.Tipo != null && sim.Tipo.StartsWith("FUNC")) _currentMemoryOffset += 8;
             else _currentMemoryOffset += 4;
         }
         private void RegistrarPasoTopDown(string paso)
@@ -148,17 +221,22 @@ namespace ArchivoDeTokens
             ["PR17"] = "MENT",
             ["PR18"] = "MTX",
             ["PR19"] = "PTX",
-            ["PR20"] = "TBM",
+            ["PR20"] = "TMB",
             ["PR21"] = "OLO",
             ["PR22"] = "NAH",
             ["PR23"] = "NINT",
             ["PR24"] = "CASO",
             ["PR25"] = "LVC",
+            ["PR26"] = "ACTIV",
+            ["PR27"] = "NADA",
+            ["PR28"] = "DEVO",
             ["ce07"] = "(",
             ["ce08"] = ")",
             ["ce09"] = "{",
             ["ce10"] = "}",
             ["ce11"] = ":",
+            ["ce12"] = ",",
+            ["ce18"] = ";",
         };
 
 
@@ -225,7 +303,19 @@ namespace ArchivoDeTokens
             RegistrarTraduccion("INICIO_PROGRAMA -> PR1");
             Match("PR1"); // INI
 
+            bool tieneLlavesPrograma = false;
+            if (TokenActual() == "ce09")
+            {
+                Match("ce09");
+                tieneLlavesPrograma = true;
+            }
+
             ParseInstruccionesBloque(); // INSTRUCCIONES
+
+            if (tieneLlavesPrograma && TokenActual() == "ce10")
+            {
+                Match("ce10");
+            }
 
             RegistrarTraduccion("FIN_PROGRAMA -> PR2");
             Match("PR2"); // FIN
@@ -275,7 +365,7 @@ namespace ArchivoDeTokens
         {
             string t = TokenActual();
 
-            // Ruteador Principal de Instrucciones original
+            // Ruteador Principal de Instrucciones
             if (t == "PR3" || t == "PR03") ParseIN01();
             else if (t == "PR4" || t == "PR04") ParseIN02();
             else if (t == "PR5" || t == "PR05") ParseIN03();
@@ -290,9 +380,18 @@ namespace ArchivoDeTokens
             else if (t == "PR11") ParseIN15();
             else if (t == "PR9" || t == "PR09") ParseIN16();
             else if (t == "PR23") ParseIN17();
+            else if (t == "PR26") ParseIN18();
+            else if (t == "PR28") ParseIN19();
             else if (t.StartsWith("IDENT") || t == "ID")
             {
-                ParseAsignacion();
+                if (TokenSiguiente() == "ce07")
+                {
+                    ParseLlamadaFuncionInstruccion();
+                }
+                else
+                {
+                    ParseAsignacion();
+                }
             }
             else if (t.StartsWith("IDENT") || t == "CNU" || t == "CN")
             {
@@ -311,7 +410,32 @@ namespace ArchivoDeTokens
         private void ParseIN01()
         {
             RegistrarTraduccion("IN01 -> PR03 ID opa ARG1 FDL");
-            Match(TokenActual()); Match("ID"); Match("opa"); ParseARG1(); Match("FDL");
+            Match(TokenActual());
+            string tokenVar = TokenActual();
+            Match("ID");
+            Match("opa");
+            NodoExpresion expr = ParseExpresion();
+            string tipoExpr = InferirTipo(expr);
+            if (tipoExpr == "NADA" || tipoExpr == "DESC")
+            {
+                throw new ExcepcionSintactica($"Error Semántico: No se puede inferir un tipo válido a partir de '{tipoExpr}'.");
+            }
+            Simbolo sim = ObtenerSimboloPorToken(tokenVar);
+            if (sim != null)
+            {
+                if (!string.IsNullOrEmpty(sim.Tipo))
+                    throw new ExcepcionSintactica($"Error Semántico: La variable '{sim.Nombre}' ya ha sido declarada previamente.");
+                sim.Tipo = tipoExpr;
+                AsignarMemoria(sim);
+                sim.Valor = ResolverExpresion(expr);
+                sim.Inicializada = true;
+                if (_funcionActual != null)
+                {
+                    _funcionActual.Pasos.Add(new PasoFuncion { SimboloDestino = sim, Expresion = expr, EsRetorno = false });
+                }
+            }
+            Match("FDL");
+            ActualizarSimbolos();
         }
 
         private void ParseIN02()
@@ -341,9 +465,12 @@ namespace ArchivoDeTokens
                 
                 if (sim != null) 
                 {
-                    if (expr is NodoValor nv) sim.Valor = ExtraerValorDirecto(nv);
-                    else sim.Valor = "Expresión";
+                    sim.Valor = ResolverExpresion(expr);
                     sim.Inicializada = true;
+                    if (_funcionActual != null)
+                    {
+                        _funcionActual.Pasos.Add(new PasoFuncion { SimboloDestino = sim, Expresion = expr, EsRetorno = false });
+                    }
                 }
                 msg += " [OPA OPAR] FDL"; 
                 RegistrarTraduccion(msg);
@@ -378,16 +505,19 @@ namespace ArchivoDeTokens
                 NodoExpresion expr = ParseOPAR(); 
                 
                 string tipoExpr = InferirTipo(expr);
-                if (tipoExpr == "CAD" || tipoExpr == "BOOL")
+                if (tipoExpr == "CAD" || tipoExpr == "CAR" || tipoExpr == "BOOL" || tipoExpr == "LOGI" || tipoExpr == "NADA")
                 {
                     throw new ExcepcionSintactica($"Error Semántico: No se puede asignar '{tipoExpr}' a la variable flotante '{sim?.Nombre}'.");
                 }
 
                 if (sim != null) 
                 {
-                    if (expr is NodoValor nv) sim.Valor = ExtraerValorDirecto(nv);
-                    else sim.Valor = "Expresión";
+                    sim.Valor = ResolverExpresion(expr);
                     sim.Inicializada = true;
+                    if (_funcionActual != null)
+                    {
+                        _funcionActual.Pasos.Add(new PasoFuncion { SimboloDestino = sim, Expresion = expr, EsRetorno = false });
+                    }
                 }
                 msg += " [OPA OPAR] FDL"; 
                 RegistrarTraduccion(msg);
@@ -422,21 +552,78 @@ namespace ArchivoDeTokens
         {
             RegistrarTraduccion("IN05 (PARA) -> PR07 ce07 PR4 ID opa ARG2 ce18 CONDIC ce18 INCRE ce08 ce09 INSTR ce10");
             Match(TokenActual()); Match("ce07");
-            Match("PR4"); Match("ID"); Match("opa"); ParseARG2(); // ARG5 original
-            Match("ce18"); ParseCONDIC(); Match("ce18");
-            Match("ID"); Match("opa"); ParseOPAR(); // INCRE original
-            Match("ce08"); Match("ce09");
+
             string ambitoPrevio = _ambitoActual;
             _ambitoActual = "Local (PARA)";
-            ParseInstruccionesBloque(); 
-            _ambitoActual = ambitoPrevio;
+
+            if (TokenActual() == "PR4" || TokenActual() == "PR04")
+            {
+                Match(TokenActual());
+            }
+            string tokenVar = TokenActual();
+            Match("ID");
+
+            Simbolo sim = ObtenerSimboloPorToken(tokenVar);
+            if (sim != null)
+            {
+                if (string.IsNullOrEmpty(sim.Tipo))
+                {
+                    sim.Tipo = "COMP";
+                    AsignarMemoria(sim);
+                }
+            }
+
+            Match("opa");
+            NodoExpresion exprIni = ParseOPAR(); // ARG2
+            string tipoIni = InferirTipo(exprIni);
+            if (tipoIni != "COMP" && tipoIni != "DESC")
+            {
+                throw new ExcepcionSintactica($"Error Semántico: El valor inicial del ciclo CICLO debe ser entero (COMP), pero se obtuvo '{tipoIni}'.");
+            }
+            if (sim != null)
+            {
+                sim.Valor = ResolverExpresion(exprIni);
+                sim.Inicializada = true;
+            }
+            ActualizarSimbolos();
+
+            Match("ce18");
+            NodoExpresion cond = ParseCONDIC();
+            string tipoCond = InferirTipo(cond);
+            if (tipoCond != "LOGI" && tipoCond != "BOOL")
+            {
+                throw new ExcepcionSintactica($"Error Semántico: La condición del ciclo CICLO debe ser booleana (LOGI), pero se obtuvo '{tipoCond}'.");
+            }
+            Match("ce18");
+
+            string tokenVarInc = TokenActual();
+            Match("ID");
+            Match("opa");
+            NodoExpresion exprInc = ParseOPAR(); // INCRE
+            InferirTipo(exprInc);
+
+            Match("ce08"); Match("ce09");
+            try
+            {
+                ParseInstruccionesBloque();
+            }
+            finally
+            {
+                _ambitoActual = ambitoPrevio;
+            }
             Match("ce10");
+            ActualizarSimbolos();
         }
 
         private void ParseIN06()
         {
             RegistrarTraduccion("IN06 (MIENTRAS) -> PR08 ce07 CONDIC ce08 ce09 INSTR ce10");
-            Match(TokenActual()); Match("ce07"); ParseCONDIC(); Match("ce08"); Match("ce09");
+            Match(TokenActual()); Match("ce07");
+            NodoExpresion cond = ParseCONDIC();
+            string tipoCond = InferirTipo(cond);
+            if (tipoCond != "LOGI" && tipoCond != "BOOL")
+                throw new ExcepcionSintactica($"Error Semántico: La condición del ciclo MTS debe ser booleana (LOGI), pero se obtuvo '{tipoCond}'.");
+            Match("ce08"); Match("ce09");
             string ambitoPrevio = _ambitoActual;
             _ambitoActual = "Local (MIENTRAS)";
             ParseInstruccionesBloque(); 
@@ -447,7 +634,20 @@ namespace ArchivoDeTokens
         private void ParseIN07()
         {
             RegistrarTraduccion("IN07 (ENTRADA) -> PR13 ce07 ID ce08 FDL");
-            Match(TokenActual()); Match("ce07"); Match("ID"); Match("ce08"); Match("FDL");
+            Match(TokenActual()); Match("ce07");
+            string tokenVar = TokenActual();
+            Match("ID");
+            Simbolo sim = ObtenerSimboloPorToken(tokenVar);
+            if (sim != null)
+            {
+                if (string.IsNullOrEmpty(sim.Tipo))
+                    throw new ExcepcionSintactica($"Error Semántico: La variable '{sim.Nombre}' en VIENE no ha sido declarada.");
+                if (string.IsNullOrEmpty(sim.Valor))
+                    sim.Valor = ValorPorDefectoSegunTipo(sim.Tipo);
+                sim.Inicializada = true;
+                ActualizarSimbolos();
+            }
+            Match("ce08"); Match("FDL");
         }
 
         private void ParseIN08()
@@ -455,28 +655,63 @@ namespace ArchivoDeTokens
             RegistrarTraduccion("IN08 (IMPRIMIR) -> PR14 ce07 ARG7 ce08 FDL");
             Match(TokenActual()); Match("ce07");
             string t = TokenActual();
-            if (t.StartsWith("IDENT")) Match("ID");
-            else if (t == "CNU" || t == "CN" || t == "CAD" || t == "CAR") Match(t);
+            if (t.StartsWith("IDENT") || t == "ID" || t == "CNU" || t == "CN" || t == "CAD" || t == "CAR" || t == "PR16" || t == "PR17" || t == "OL2" || t == "ce07")
+            {
+                NodoExpresion expr = ParseExpresion();
+                string tipo = InferirTipo(expr);
+                if (tipo == "NADA")
+                {
+                    throw new ExcepcionSintactica("Error Semántico: No se puede imprimir el resultado de una función de tipo 'NADA' (void).");
+                }
+            }
             else throw new ExcepcionSintactica($"Argumento no válido para VA: {t}");
             Match("ce08"); Match("FDL");
         }
 
         private void ParseIN09()
         {
-            string msg = "IN09 (BOOL) -> PR15 ID";
+            string msg = "IN09 (LOGI) -> PR15 ID";
             
-            Match(TokenActual()); Match("ID");
+            Match(TokenActual()); 
+            string tokenVar = TokenActual();
+            Match("ID");
+
+            Simbolo sim = ObtenerSimboloPorToken(tokenVar);
+            if (sim != null) {
+                if (!string.IsNullOrEmpty(sim.Tipo)) throw new ExcepcionSintactica($"Error Semántico: La variable '{sim.Nombre}' ya ha sido declarada previamente.");
+                sim.Tipo = "LOGI";
+                AsignarMemoria(sim);
+            }
+
             if (TokenActual().StartsWith("OPA") || TokenActual() == "opa")
             {
                 Match("opa");
-                if (TokenActual() == "PR16" || TokenActual() == "PR17") Match(TokenActual());
-                else if (TokenActual() == "OL2") ParseIN14();
-                else throw new ExcepcionSintactica("Se esperaba LEG o MENT para booleano.");
-                msg += " [opa PR16 | PR17 | OL2]";
+                NodoExpresion expr = ParseCONDIC();
+                string tipoExpr = InferirTipo(expr);
+                if (tipoExpr != "LOGI" && tipoExpr != "BOOL")
+                {
+                    throw new ExcepcionSintactica($"Error Semántico: No se puede asignar '{tipoExpr}' a la variable booleana (LOGI) '{sim?.Nombre}'. Se esperaba LEG, MENT o expresión lógica.");
+                }
+                
+                if (sim != null) {
+                    sim.Valor = ResolverExpresion(expr);
+                    sim.Inicializada = true;
+                    if (_funcionActual != null)
+                    {
+                        _funcionActual.Pasos.Add(new PasoFuncion { SimboloDestino = sim, Expresion = expr, EsRetorno = false });
+                    }
+                }
+                msg += " [opa CONDIC] FDL";
+                RegistrarTraduccion(msg);
+                traduccionSintactica.AppendLine("Árbol de Expresión:\r\n" + GenerarArbolTexto(expr));
             }
-            msg += " FDL";
-            RegistrarTraduccion(msg);
+            else
+            {
+                msg += " FDL";
+                RegistrarTraduccion(msg);
+            }
             Match("FDL");
+            ActualizarSimbolos();
         }
 
         private void ParseIN10()
@@ -504,9 +739,12 @@ namespace ArchivoDeTokens
                 
                 if (sim != null) 
                 {
-                    if (expr is NodoValor nv) sim.Valor = ExtraerValorDirecto(nv);
-                    else sim.Valor = "Expresión";
+                    sim.Valor = ResolverExpresion(expr);
                     sim.Inicializada = true;
+                    if (_funcionActual != null)
+                    {
+                        _funcionActual.Pasos.Add(new PasoFuncion { SimboloDestino = sim, Expresion = expr, EsRetorno = false });
+                    }
                 }
                 msg += " [opa CAD] FDL"; 
                 RegistrarTraduccion(msg);
@@ -546,9 +784,12 @@ namespace ArchivoDeTokens
 
                 if (sim != null) 
                 {
-                    if (expr is NodoValor nv) sim.Valor = ExtraerValorDirecto(nv);
-                    else sim.Valor = "Expresión";
+                    sim.Valor = ResolverExpresion(expr);
                     sim.Inicializada = true;
+                    if (_funcionActual != null)
+                    {
+                        _funcionActual.Pasos.Add(new PasoFuncion { SimboloDestino = sim, Expresion = expr, EsRetorno = false });
+                    }
                 }
                 msg += " [opa CAR] FDL";
                 RegistrarTraduccion(msg);
@@ -602,7 +843,10 @@ namespace ArchivoDeTokens
 
             // Capturamos dónde empieza la condición
             int inicioCondic = punteroSintactico;
-            ParseCONDIC(); // Descendemos
+            NodoExpresion cond = ParseCONDIC(); // Descendemos
+            string tipoCond = InferirTipo(cond);
+            if (tipoCond != "LOGI" && tipoCond != "BOOL")
+                throw new ExcepcionSintactica($"Error Semántico: La condición de la estructura SI debe ser booleana (LOGI), pero se obtuvo '{tipoCond}'.");
             int finCondic = punteroSintactico; // Capturamos dónde terminó
 
             // Extraemos los tokens exactos que formaron la condición
@@ -685,7 +929,12 @@ namespace ArchivoDeTokens
             _ambitoActual = ambitoPrevio;
             Match("ce10");
             if (TokenActual() == "PR8" || TokenActual() == "PR08") Match(TokenActual());
-            Match("ce07"); ParseCONDIC(); Match("ce08"); Match("FDL");
+            Match("ce07");
+            NodoExpresion cond = ParseCONDIC();
+            string tipoCond = InferirTipo(cond);
+            if (tipoCond != "LOGI" && tipoCond != "BOOL")
+                throw new ExcepcionSintactica($"Error Semántico: La condición del ciclo VE-MTS debe ser booleana (LOGI), pero se obtuvo '{tipoCond}'.");
+            Match("ce08"); Match("FDL");
         }
 
         private void ParseIN17()
@@ -697,7 +946,7 @@ namespace ArchivoDeTokens
             {
                 Match("PR24");
                 string t = TokenActual();
-                if (t == "CNU" || t == "CN" || t == "CAD" || t == "CAR") Match(t);
+                if (t == "CNU" || t == "CN" || t == "CAD" || t == "CAR" || t == "PR16" || t == "PR17") Match(t);
                 Match("ce11"); 
                 _ambitoActual = "Local (CASO SWITCH)";
                 ParseInstruccionesBloque(); 
@@ -716,33 +965,370 @@ namespace ArchivoDeTokens
             Match("ce10");
         }
 
-        // ParseAsignación Sin arbol de expresiones
-        /*
-        private void ParseAsignacion()
+        private string MapearTokenATipoDato(string t, bool permitirNada)
         {
-            RegistrarTraduccion("ASIGNACION -> ID opa EXPRESION FDL");
-            if (TokenActual().StartsWith("IDENT") || TokenActual() == "ID")
-            {
-                Match(TokenActual()); // Consume el identificador
-            }
-            else
-            {
-                throw new ExcepcionSintactica("Se esperaba un identificador para iniciar la asignación.");
-            }
-
-            if (TokenActual() == "OPA" || TokenActual() == "opa")
-            {
-                Match(TokenActual()); // Consume el '='
-            }
-            else
-            {
-                throw new ExcepcionSintactica("Se esperaba el operador de asignación '='.");
-            }
-
-            ParseExpresion();
-            Match("FDL");
+            if (t == "PR4" || t == "PR04") return "COMP";
+            if (t == "PR5" || t == "PR05") return "FLOT";
+            if (t == "PR15") return "LOGI";
+            if (t == "PR18") return "CAD";
+            if (t == "PR19") return "CAR";
+            if (permitirNada && t == "PR27") return "NADA";
+            return null;
         }
-        */
+
+        private string ValorPorDefectoSegunTipo(string tipo)
+        {
+            switch (tipo)
+            {
+                case "COMP": return "0";
+                case "FLOT": return "0.0";
+                case "CAD": return "\"\"";
+                case "CAR": return "' '";
+                case "LOGI":
+                case "BOOL": return "LEG";
+                default: return "";
+            }
+        }
+
+        private void ValidarCompatibilidadTipos(string tipoEsperado, string tipoRecibido, string contexto)
+        {
+            if (tipoRecibido == "NADA")
+                throw new ExcepcionSintactica($"Error Semántico: No se puede utilizar un tipo 'NADA' (void) en {contexto}.");
+            if (tipoEsperado == "COMP" && tipoRecibido != "COMP" && tipoRecibido != "DESC")
+                throw new ExcepcionSintactica($"Error Semántico: Se esperaba tipo 'COMP', pero se recibió '{tipoRecibido}' en {contexto}.");
+            if (tipoEsperado == "FLOT" && (tipoRecibido == "CAD" || tipoRecibido == "CAR" || tipoRecibido == "LOGI" || tipoRecibido == "BOOL"))
+                throw new ExcepcionSintactica($"Error Semántico: Se esperaba tipo 'FLOT', pero se recibió '{tipoRecibido}' en {contexto}.");
+            if (tipoEsperado == "CAR" && tipoRecibido != "CAR")
+                throw new ExcepcionSintactica($"Error Semántico: Se esperaba tipo 'CAR', pero se recibió '{tipoRecibido}' en {contexto}.");
+            if (tipoEsperado == "CAD" && tipoRecibido != "CAD")
+                throw new ExcepcionSintactica($"Error Semántico: Se esperaba tipo 'CAD', pero se recibió '{tipoRecibido}' en {contexto}.");
+            if ((tipoEsperado == "LOGI" || tipoEsperado == "BOOL") && tipoRecibido != "LOGI" && tipoRecibido != "BOOL")
+                throw new ExcepcionSintactica($"Error Semántico: Se esperaba tipo 'LOGI', pero se recibió '{tipoRecibido}' en {contexto}.");
+        }
+
+        // IN18: Declaración de Función (ACTIV)
+        // Gramática: PR26 (TIPO | PR27) ID ce07 [TIPO ID (ce12 TIPO ID)*] ce08 ce09 INSTR ce10
+        private void ParseIN18()
+        {
+            if (_funcionActual != null)
+            {
+                throw new ExcepcionSintactica("Error Semántico: No se permite declarar una función (ACTIV) dentro de otra función.");
+            }
+
+            Match("PR26"); // ACTIV
+
+            string tokenTipoRet = TokenActual();
+            string tipoRetorno = MapearTokenATipoDato(tokenTipoRet, true);
+            if (tipoRetorno != null)
+            {
+                Match(tokenTipoRet);
+            }
+            else if (tokenTipoRet.StartsWith("IDENT") || tokenTipoRet == "ID")
+            {
+                // Si omiten el tipo después de ACTIV, se asume NADA (void)
+                tipoRetorno = "NADA";
+            }
+            else
+            {
+                throw new ExcepcionSintactica($"Error Sintáctico: Se esperaba el tipo de retorno de la función (COMP, FLOT, LOGI, MTX, PTX o NADA) después de ACTIV, pero se encontró '{tokenTipoRet}'.");
+            }
+
+            string tokenFunc = TokenActual();
+            Match("ID");
+
+            Simbolo simFunc = ObtenerSimboloPorToken(tokenFunc);
+            string nombreFunc = simFunc != null ? simFunc.Nombre : tokenFunc;
+
+            if (_funcionesDeclaradas.ContainsKey(tokenFunc) || (simFunc != null && !string.IsNullOrEmpty(simFunc.Tipo)))
+            {
+                throw new ExcepcionSintactica($"Error Semántico: El identificador de función '{nombreFunc}' ya ha sido declarado previamente.");
+            }
+
+            if (simFunc != null)
+            {
+                simFunc.Tipo = $"FUNC ({tipoRetorno})";
+                simFunc.Valor = tipoRetorno == "NADA" ? "NADA" : "Función";
+                simFunc.Inicializada = true;
+                AsignarMemoria(simFunc);
+            }
+
+            FuncionInfo funcInfo = new FuncionInfo
+            {
+                TokenId = tokenFunc,
+                Nombre = nombreFunc,
+                TipoRetorno = tipoRetorno,
+                SimboloFuncion = simFunc,
+                TieneRetorno = false
+            };
+
+            Match("ce07"); // '('
+
+            string ambitoPrevio = _ambitoActual;
+            _ambitoActual = $"Local ({nombreFunc})";
+
+            // Lista de parámetros opcionales: [TIPO ID (ce12 TIPO ID)*]
+            if (TokenActual() != "ce08")
+            {
+                while (true)
+                {
+                    string tokTipoParam = TokenActual();
+                    if (tokTipoParam == "PR27")
+                    {
+                        throw new ExcepcionSintactica($"Error Semántico: Un parámetro en la función '{nombreFunc}' no puede ser de tipo 'NADA' (void).");
+                    }
+
+                    string tipoParam = MapearTokenATipoDato(tokTipoParam, false);
+                    if (tipoParam == null)
+                    {
+                        throw new ExcepcionSintactica($"Error Sintáctico: Se esperaba un tipo de dato válido (COMP, FLOT, LOGI, MTX, PTX) para el parámetro de '{nombreFunc}', pero se encontró '{tokTipoParam}'.");
+                    }
+                    Match(tokTipoParam);
+
+                    string tokIdParam = TokenActual();
+                    Match("ID");
+
+                    Simbolo simParam = ObtenerSimboloPorToken(tokIdParam);
+                    string nombreParam = simParam != null ? simParam.Nombre : tokIdParam;
+
+                    if (simParam != null)
+                    {
+                        if (!string.IsNullOrEmpty(simParam.Tipo))
+                        {
+                            throw new ExcepcionSintactica($"Error Semántico: El parámetro '{nombreParam}' ya ha sido declarado previamente.");
+                        }
+                        simParam.Tipo = tipoParam;
+                        AsignarMemoria(simParam);
+                        simParam.Valor = ValorPorDefectoSegunTipo(tipoParam);
+                        simParam.Inicializada = true;
+                    }
+
+                    funcInfo.Parametros.Add(new ParametroFuncion
+                    {
+                        TokenId = tokIdParam,
+                        Nombre = nombreParam,
+                        Tipo = tipoParam,
+                        SimboloRef = simParam
+                    });
+
+                    if (TokenActual() == "ce12" || TokenActual() == "ce18")
+                    {
+                        Match(TokenActual()); // ',' o ';'
+                    }
+                    else
+                    {
+                        break;
+                    }
+                }
+            }
+
+            Match("ce08"); // ')'
+            Match("ce09"); // '{'
+
+            _funcionesDeclaradas[tokenFunc] = funcInfo;
+
+            RegistrarTraduccion($"IN18 (FUNCION) -> PR26 {tipoRetorno} ID ce07 PARAMS({funcInfo.Parametros.Count}) ce08 ce09 INSTR ce10");
+
+            _funcionActual = funcInfo;
+            try
+            {
+                ParseInstruccionesBloque();
+            }
+            finally
+            {
+                _funcionActual = null;
+                _ambitoActual = ambitoPrevio;
+            }
+
+            Match("ce10"); // '}'
+
+            if (funcInfo.TipoRetorno != "NADA" && !funcInfo.TieneRetorno)
+            {
+                throw new ExcepcionSintactica($"Error Semántico: La función '{nombreFunc}' de tipo '{funcInfo.TipoRetorno}' debe retornar un valor mediante la instrucción 'DEVO'.");
+            }
+
+            ActualizarSimbolos();
+        }
+
+        // IN19: Sentencia de Retorno (DEVO)
+        // Gramática: PR28 [EXPRESION] FDL
+        private void ParseIN19()
+        {
+            if (_funcionActual == null)
+            {
+                throw new ExcepcionSintactica("Error Semántico: La instrucción 'DEVO' (return) solo puede utilizarse dentro de una función (ACTIV).");
+            }
+
+            _funcionActual.TieneRetorno = true;
+            Match("PR28"); // DEVO
+
+            if (_funcionActual.TipoRetorno == "NADA")
+            {
+                if (TokenActual() != "FDL")
+                {
+                    throw new ExcepcionSintactica($"Error Semántico: La función '{_funcionActual.Nombre}' es de tipo 'NADA' (void) y no puede devolver un valor en 'DEVO'.");
+                }
+                _funcionActual.Pasos.Add(new PasoFuncion { EsRetorno = true, Expresion = null });
+                RegistrarTraduccion("IN19 (RETORNO VOID) -> PR28 FDL");
+                Match("FDL");
+            }
+            else
+            {
+                if (TokenActual() == "FDL")
+                {
+                    throw new ExcepcionSintactica($"Error Semántico: La función '{_funcionActual.Nombre}' debe devolver un valor de tipo '{_funcionActual.TipoRetorno}' después de 'DEVO'.");
+                }
+
+                NodoExpresion exprRetorno = ParseExpresion();
+                string tipoExpr = InferirTipo(exprRetorno);
+
+                ValidarCompatibilidadTipos(_funcionActual.TipoRetorno, tipoExpr, $"el retorno (DEVO) de la función '{_funcionActual.Nombre}'");
+
+                _funcionActual.Pasos.Add(new PasoFuncion { EsRetorno = true, Expresion = exprRetorno });
+
+                string valCalculado = ResolverExpresion(exprRetorno);
+                if (_funcionActual.SimboloFuncion != null)
+                {
+                    _funcionActual.SimboloFuncion.Valor = valCalculado;
+                }
+
+                RegistrarTraduccion("IN19 (RETORNO VALOR) -> PR28 EXPRESION FDL");
+                traduccionSintactica.AppendLine("Árbol de Expresión (DEVO):\r\n" + GenerarArbolTexto(exprRetorno));
+                Match("FDL");
+                ActualizarSimbolos();
+            }
+        }
+
+        private NodoLlamadaFuncion ParseLlamadaFuncionNodo()
+        {
+            int linea = LineaActual();
+            string tokenFunc = TokenActual();
+            Match("ID");
+
+            Simbolo sim = ObtenerSimboloPorToken(tokenFunc);
+            string nombreMostrado = sim != null ? sim.Nombre : tokenFunc;
+
+            if (!_funcionesDeclaradas.TryGetValue(tokenFunc, out FuncionInfo funcInfo))
+            {
+                if (sim != null && !string.IsNullOrEmpty(sim.Tipo))
+                {
+                    throw new ExcepcionSintactica($"Error Semántico: El identificador '{nombreMostrado}' es una variable de tipo '{sim.Tipo}', no una función.");
+                }
+                throw new ExcepcionSintactica($"Error Semántico: La función '{nombreMostrado}' no ha sido declarada.");
+            }
+
+            Match("ce07"); // '('
+
+            List<NodoExpresion> argumentos = new List<NodoExpresion>();
+            if (TokenActual() != "ce08")
+            {
+                while (true)
+                {
+                    NodoExpresion arg = ParseExpresion();
+                    argumentos.Add(arg);
+
+                    if (TokenActual() == "ce12" || TokenActual() == "ce18")
+                    {
+                        Match(TokenActual()); // ',' o ';'
+                    }
+                    else
+                    {
+                        break;
+                    }
+                }
+            }
+
+            Match("ce08"); // ')'
+
+            if (argumentos.Count != funcInfo.Parametros.Count)
+            {
+                throw new ExcepcionSintactica($"Error Semántico: La función '{funcInfo.Nombre}' esperaba {funcInfo.Parametros.Count} argumento(s), pero recibió {argumentos.Count}.");
+            }
+
+            for (int i = 0; i < argumentos.Count; i++)
+            {
+                string tipoArg = InferirTipo(argumentos[i]);
+                string tipoParam = funcInfo.Parametros[i].Tipo;
+                ValidarCompatibilidadTipos(tipoParam, tipoArg, $"el argumento #{i + 1} ('{funcInfo.Parametros[i].Nombre}') al llamar a '{funcInfo.Nombre}'");
+            }
+
+            return new NodoLlamadaFuncion
+            {
+                TokenFuncion = tokenFunc,
+                NombreFuncion = funcInfo.Nombre,
+                Argumentos = argumentos,
+                Linea = linea
+            };
+        }
+
+        private void ParseLlamadaFuncionInstruccion()
+        {
+            NodoLlamadaFuncion llamada = ParseLlamadaFuncionNodo();
+            RegistrarTraduccion($"IN20 (LLAMADA FUNCION) -> ID({llamada.NombreFuncion}) ce07 ARGS({llamada.Argumentos.Count}) ce08 FDL");
+            Match("FDL");
+
+            if (_funcionActual != null)
+            {
+                _funcionActual.Pasos.Add(new PasoFuncion { EsLlamadaVoid = true, Expresion = llamada });
+            }
+            else
+            {
+                EjecutarFuncion(llamada);
+                ActualizarSimbolos();
+            }
+        }
+
+        private string EjecutarFuncion(NodoLlamadaFuncion llamada)
+        {
+            if (llamada == null || !_funcionesDeclaradas.TryGetValue(llamada.TokenFuncion, out FuncionInfo funcInfo))
+                return "";
+
+            // 1. Evaluar argumentos en el contexto actual antes de ligarlos a los parámetros
+            List<string> valoresArgs = new List<string>();
+            for (int i = 0; i < llamada.Argumentos.Count; i++)
+            {
+                valoresArgs.Add(ResolverExpresion(llamada.Argumentos[i]));
+            }
+
+            // 2. Asignar los valores evaluados a los símbolos de los parámetros en la Tabla de Símbolos
+            for (int i = 0; i < funcInfo.Parametros.Count && i < valoresArgs.Count; i++)
+            {
+                if (funcInfo.Parametros[i].SimboloRef != null)
+                {
+                    funcInfo.Parametros[i].SimboloRef.Valor = valoresArgs[i];
+                    funcInfo.Parametros[i].SimboloRef.Inicializada = true;
+                }
+            }
+
+            // 3. Ejecutar los pasos del cuerpo de la función
+            string valorRetorno = funcInfo.TipoRetorno == "NADA" ? "NADA" : ValorPorDefectoSegunTipo(funcInfo.TipoRetorno);
+            foreach (var paso in funcInfo.Pasos)
+            {
+                if (paso.EsRetorno)
+                {
+                    if (paso.Expresion != null)
+                    {
+                        valorRetorno = ResolverExpresion(paso.Expresion);
+                    }
+                    break;
+                }
+                else if (paso.EsLlamadaVoid && paso.Expresion is NodoLlamadaFuncion subLlamada)
+                {
+                    EjecutarFuncion(subLlamada);
+                }
+                else if (paso.SimboloDestino != null && paso.Expresion != null)
+                {
+                    paso.SimboloDestino.Valor = ResolverExpresion(paso.Expresion);
+                    paso.SimboloDestino.Inicializada = true;
+                }
+            }
+
+            if (funcInfo.SimboloFuncion != null)
+            {
+                funcInfo.SimboloFuncion.Valor = valorRetorno;
+            }
+
+            return valorRetorno;
+        }
 
         private Simbolo ObtenerSimboloPorToken(string token)
         {
@@ -756,27 +1342,99 @@ namespace ArchivoDeTokens
             return null;
         }
 
-        private string ExtraerValorDirecto(NodoValor nodo)
+        private string ResolverExpresion(NodoExpresion nodo)
         {
-            try
+            if (nodo is NodoLlamadaFuncion llamada)
             {
-                if (nodo.Linea > 0 && nodo.Linea <= rtxtCodigo.Lines.Length)
+                return EjecutarFuncion(llamada);
+            }
+            else if (nodo is NodoValor valor)
+            {
+                if (valor.TipoToken == "CNU" || valor.TipoToken == "CN" || valor.TipoToken == "CAD" || valor.TipoToken == "CAR" || valor.TipoToken.StartsWith("cad") || valor.TipoToken.StartsWith("car"))
                 {
-                    string linea = rtxtCodigo.Lines[nodo.Linea - 1];
-                    int idxIgual = linea.IndexOf('=');
-                    if (idxIgual != -1)
+                    return !string.IsNullOrEmpty(valor.Lexema) ? valor.Lexema : "";
+                }
+                if (valor.TipoToken == "PR16") return "LEG";
+                if (valor.TipoToken == "PR17") return "MENT";
+                
+                if (valor.TipoToken.StartsWith("IDENT") || valor.TipoToken == "ID")
+                {
+                    Simbolo sim = ObtenerSimboloPorToken(valor.TipoToken);
+                    if (sim != null && sim.Inicializada)
+                        return sim.Valor ?? "";
+                    return "";
+                }
+                return !string.IsNullOrEmpty(valor.Lexema) ? valor.Lexema : "";
+            }
+            else if (nodo is NodoOperacion op)
+            {
+                string valIzq = ResolverExpresion(op.Izquierdo);
+                string valDer = ResolverExpresion(op.Derecho);
+
+                // Operadores lógicos booleanos (TMB / OLO)
+                if (op.Operador == "OL1" || op.Operador == "PR20")
+                {
+                    return (valIzq == "LEG" && valDer == "LEG") ? "LEG" : "MENT";
+                }
+                if (op.Operador == "OL3" || op.Operador == "PR21")
+                {
+                    return (valIzq == "LEG" || valDer == "LEG") ? "LEG" : "MENT";
+                }
+
+                // Concatenación de cadenas y caracteres
+                if (op.Operador == "OA1" && (InferirTipo(op.Izquierdo) == "CAD" || InferirTipo(op.Derecho) == "CAD" || InferirTipo(op.Izquierdo) == "CAR" || InferirTipo(op.Derecho) == "CAR"))
+                {
+                    valIzq = valIzq.Trim('\'', '"');
+                    valDer = valDer.Trim('\'', '"');
+                    return "\"" + valIzq + valDer + "\"";
+                }
+
+                // Aritmética y Relacional
+                if (double.TryParse(valIzq, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out double numIzq) &&
+                    double.TryParse(valDer, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out double numDer))
+                {
+                    switch (op.Operador)
                     {
-                        string valor = linea.Substring(idxIgual + 1).Trim();
-                        if (valor.EndsWith("~"))
-                        {
-                            valor = valor.Substring(0, valor.Length - 1).Trim();
-                        }
-                        return valor;
+                        case "OA1": return (numIzq + numDer).ToString(System.Globalization.CultureInfo.InvariantCulture);
+                        case "OA2": return (numIzq - numDer).ToString(System.Globalization.CultureInfo.InvariantCulture);
+                        case "OA3": return (numIzq * numDer).ToString(System.Globalization.CultureInfo.InvariantCulture);
+                        case "OA4": return numDer != 0 ? (numIzq / numDer).ToString(System.Globalization.CultureInfo.InvariantCulture) : "ErrorDiv0";
+                        case "OA5": return Math.Pow(numIzq, numDer).ToString(System.Globalization.CultureInfo.InvariantCulture);
+                        case "OR1": return numIzq > numDer ? "LEG" : "MENT";
+                        case "OR2": return numIzq >= numDer ? "LEG" : "MENT";
+                        case "OR3": return numIzq < numDer ? "LEG" : "MENT";
+                        case "OR4": return numIzq <= numDer ? "LEG" : "MENT";
+                        case "OR5": return numIzq != numDer ? "LEG" : "MENT";
+                        case "OR6": return numIzq == numDer ? "LEG" : "MENT";
+                        case "OPR": return "LEG";
                     }
                 }
+                else
+                {
+                    if (op.Operador == "OR6") return valIzq == valDer ? "LEG" : "MENT";
+                    if (op.Operador == "OR5") return valIzq != valDer ? "LEG" : "MENT";
+                }
+                
+                return "Calculado"; 
             }
-            catch { }
-            return "Valor Directo";
+            else if (nodo is NodoUnario un)
+            {
+                if (un.Operador == "OL2")
+                {
+                    string val = ResolverExpresion(un.Operando);
+                    if (val == "LEG") return "MENT";
+                    if (val == "MENT") return "LEG";
+                    return "Negado";
+                }
+                if (un.Operador == "OA2")
+                {
+                     string val = ResolverExpresion(un.Operando);
+                     if (double.TryParse(val, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out double num))
+                         return (-num).ToString(System.Globalization.CultureInfo.InvariantCulture);
+                }
+                return ResolverExpresion(un.Operando);
+            }
+            return "Resultado";
         }
 
         private string GenerarArbolTexto(NodoExpresion nodo, string prefijo = "", bool esUltimo = true)
@@ -786,7 +1444,17 @@ namespace ArchivoDeTokens
             string resultado = "";
             string marcador = esUltimo ? "└── " : "├── ";
 
-            if (nodo is NodoValor valor)
+            if (nodo is NodoLlamadaFuncion llamada)
+            {
+                resultado += prefijo + marcador + llamada.NombreFuncion + "()\r\n";
+                string nuevoPrefijo = prefijo + (esUltimo ? "    " : "│   ");
+                for (int i = 0; i < llamada.Argumentos.Count; i++)
+                {
+                    bool ultimoArg = (i == llamada.Argumentos.Count - 1);
+                    resultado += GenerarArbolTexto(llamada.Argumentos[i], nuevoPrefijo, ultimoArg);
+                }
+            }
+            else if (nodo is NodoValor valor)
             {
                 string texto = valor.TipoToken;
                 if (texto.StartsWith("IDENT"))
@@ -794,6 +1462,10 @@ namespace ArchivoDeTokens
                     var sim = ObtenerSimboloPorToken(texto);
                     texto = sim != null ? sim.Nombre : texto;
                 }
+                else if (texto == "PR16") texto = "LEG";
+                else if (texto == "PR17") texto = "MENT";
+                else if (!string.IsNullOrEmpty(valor.Lexema)) texto = valor.Lexema;
+
                 resultado += prefijo + marcador + texto + "\r\n";
             }
             else if (nodo is NodoOperacion op)
@@ -804,12 +1476,14 @@ namespace ArchivoDeTokens
                 else if (txtOp == "OA3") txtOp = "*";
                 else if (txtOp == "OA4") txtOp = "/";
                 else if (txtOp == "OA5") txtOp = "^";
-                else if (txtOp == "OR1") txtOp = "==";
-                else if (txtOp == "OR2") txtOp = "<";
-                else if (txtOp == "OR3") txtOp = ">";
+                else if (txtOp == "OR1") txtOp = ">";
+                else if (txtOp == "OR2") txtOp = ">=";
+                else if (txtOp == "OR3") txtOp = "<";
                 else if (txtOp == "OR4") txtOp = "<=";
-                else if (txtOp == "OR5") txtOp = ">=";
-                else if (txtOp == "OR6") txtOp = "!=";
+                else if (txtOp == "OR5") txtOp = "><";
+                else if (txtOp == "OR6") txtOp = "==";
+                else if (txtOp == "OL1" || txtOp == "PR20") txtOp = "TMB";
+                else if (txtOp == "OL3" || txtOp == "PR21") txtOp = "OLO";
 
                 resultado += prefijo + marcador + txtOp + "\r\n";
                 string nuevoPrefijo = prefijo + (esUltimo ? "    " : "│   ");
@@ -818,7 +1492,9 @@ namespace ArchivoDeTokens
             }
             else if (nodo is NodoUnario un)
             {
-                resultado += prefijo + marcador + un.Operador + "\r\n";
+                string txtUn = un.Operador;
+                if (txtUn == "OL2") txtUn = "NAH";
+                resultado += prefijo + marcador + txtUn + "\r\n";
                 string nuevoPrefijo = prefijo + (esUltimo ? "    " : "│   ");
                 resultado += GenerarArbolTexto(un.Operando, nuevoPrefijo, true);
             }
@@ -828,7 +1504,19 @@ namespace ArchivoDeTokens
 
         private string InferirTipo(NodoExpresion nodo)
         {
-            if (nodo is NodoValor valor)
+            if (nodo is NodoLlamadaFuncion llamada)
+            {
+                if (_funcionesDeclaradas.TryGetValue(llamada.TokenFuncion, out FuncionInfo funcInfo))
+                {
+                    if (funcInfo.TipoRetorno == "NADA")
+                    {
+                        throw new ExcepcionSintactica($"Error Semántico: La función '{funcInfo.Nombre}' es de tipo 'NADA' (void) y no devuelve ningún valor para ser usado en una expresión.");
+                    }
+                    return funcInfo.TipoRetorno;
+                }
+                throw new ExcepcionSintactica($"Error Semántico: La función '{llamada.NombreFuncion}' no ha sido declarada.");
+            }
+            else if (nodo is NodoValor valor)
             {
                 if (valor.TipoToken == "CNU" || valor.TipoToken == "CN") {
                     if (!string.IsNullOrEmpty(valor.Lexema) && valor.Lexema.Contains(".")) return "FLOT";
@@ -836,16 +1524,21 @@ namespace ArchivoDeTokens
                 }
                 if (valor.TipoToken == "CAD" || valor.TipoToken.StartsWith("cad")) return "CAD";
                 if (valor.TipoToken == "CAR" || valor.TipoToken.StartsWith("car")) return "CAR";
-                if (valor.TipoToken == "PR16" || valor.TipoToken == "PR17") return "BOOL";
+                if (valor.TipoToken == "PR16" || valor.TipoToken == "PR17") return "LOGI";
                 
                 if (valor.TipoToken.StartsWith("IDENT") || valor.TipoToken == "ID")
                 {
+                    if (_funcionesDeclaradas.TryGetValue(valor.TipoToken, out FuncionInfo func))
+                    {
+                        throw new ExcepcionSintactica($"Error Semántico: '{func.Nombre}' es una función y debe invocarse utilizando paréntesis '()'.");
+                    }
+
                     Simbolo sim = ObtenerSimboloPorToken(valor.TipoToken);
                     if (sim != null && !string.IsNullOrEmpty(sim.Tipo)) {
                         if (!sim.Inicializada) {
                             throw new ExcepcionSintactica($"Error Semántico: La variable '{sim.Nombre}' se usa sin haber sido inicializada.");
                         }
-                        return sim.Tipo;
+                        return sim.Tipo == "BOOL" ? "LOGI" : sim.Tipo;
                     }
                     throw new ExcepcionSintactica($"Error Semántico: La variable '{sim?.Nombre ?? valor.TipoToken}' no ha sido declarada.");
                 }
@@ -855,13 +1548,47 @@ namespace ArchivoDeTokens
                 string tipoIzq = InferirTipo(op.Izquierdo);
                 string tipoDer = InferirTipo(op.Derecho);
 
-                if (op.Operador == "OPR" || op.Operador.StartsWith("OR") || op.Operador.StartsWith("OL"))
-                    return "BOOL";
+                // Operadores lógicos booleanos (TMB / OLO)
+                if (op.Operador == "OPL" || op.Operador.StartsWith("OL") || op.Operador == "PR20" || op.Operador == "PR21")
+                {
+                    if ((tipoIzq != "LOGI" && tipoIzq != "BOOL") || (tipoDer != "LOGI" && tipoDer != "BOOL"))
+                    {
+                        throw new ExcepcionSintactica($"Error Semántico: El operador lógico '{op.Operador}' requiere operandos booleanos (LOGI), pero se recibieron '{tipoIzq}' y '{tipoDer}'.");
+                    }
+                    return "LOGI";
+                }
+
+                // Operadores relacionales de orden (>, >=, <, <=)
+                if (op.Operador == "OR1" || op.Operador == "OR2" || op.Operador == "OR3" || op.Operador == "OR4")
+                {
+                    if (tipoIzq == "LOGI" || tipoIzq == "BOOL" || tipoDer == "LOGI" || tipoDer == "BOOL")
+                    {
+                        throw new ExcepcionSintactica($"Error Semántico: No se puede aplicar el operador relacional de orden '{op.Operador}' a valores booleanos (LOGI).");
+                    }
+                    return "LOGI";
+                }
+
+                // Operadores relacionales de igualdad/desigualdad (==, ><)
+                if (op.Operador == "OPR" || op.Operador == "OR5" || op.Operador == "OR6")
+                {
+                    bool izqLogi = (tipoIzq == "LOGI" || tipoIzq == "BOOL");
+                    bool derLogi = (tipoDer == "LOGI" || tipoDer == "BOOL");
+                    if (izqLogi != derLogi)
+                    {
+                        throw new ExcepcionSintactica($"Error Semántico: No se puede comparar un valor booleano (LOGI) con un valor de tipo '{(izqLogi ? tipoDer : tipoIzq)}'.");
+                    }
+                    return "LOGI";
+                }
+
+                // Rechazar operaciones aritméticas sobre booleanos (LOGI)
+                if (tipoIzq == "LOGI" || tipoIzq == "BOOL" || tipoDer == "LOGI" || tipoDer == "BOOL")
+                {
+                    throw new ExcepcionSintactica($"Error Semántico: No se pueden realizar operaciones aritméticas ('{op.Operador}') con valores booleanos (LOGI).");
+                }
 
                 // Concatenación de cadenas y caracteres
                 if (tipoIzq == "CAD" || tipoDer == "CAD" || tipoIzq == "CAR" || tipoDer == "CAR")
                 {
-                    
                     if (op.Operador != "OA1")
                     {
                         throw new ExcepcionSintactica($"Error Semántico: No se puede aplicar el operador '{op.Operador}' a los tipos '{tipoIzq}' y '{tipoDer}'. Solo se permite suma (+) para cadenas/caracteres.");
@@ -876,7 +1603,16 @@ namespace ArchivoDeTokens
             }
             else if (nodo is NodoUnario un)
             {
-                return InferirTipo(un.Operando);
+                string tipoOp = InferirTipo(un.Operando);
+                if (un.Operador == "OL2")
+                {
+                    if (tipoOp != "LOGI" && tipoOp != "BOOL")
+                    {
+                        throw new ExcepcionSintactica($"Error Semántico: El operador de negación lógica 'NAH' requiere una expresión booleana (LOGI), pero se recibió '{tipoOp}'.");
+                    }
+                    return "LOGI";
+                }
+                return tipoOp;
             }
             return "DESC";
         }
@@ -887,6 +1623,11 @@ namespace ArchivoDeTokens
             RegistrarTraduccion("ASIGNACION -> ID OPA EXPRESION FDL");
             string tokenVar = TokenActual();
             Match("ID");
+
+            if (_funcionesDeclaradas.TryGetValue(tokenVar, out FuncionInfo funcErr))
+            {
+                throw new ExcepcionSintactica($"Error Semántico: '{funcErr.Nombre}' es una función y no se le puede asignar un valor como si fuera una variable.");
+            }
             
             if (TokenActual() == "OPA" || TokenActual() == "opa")
             {
@@ -894,7 +1635,7 @@ namespace ArchivoDeTokens
             }
             else
             {
-                throw new ExcepcionSintactica("Se esperaba el operador de asignación '='.");
+                throw new ExcepcionSintactica("Se esperaba el operador de asignación '=' o llamada a función '()'.");
             }
 
             NodoExpresion expr = ParseExpresion();
@@ -911,15 +1652,27 @@ namespace ArchivoDeTokens
                 
                 if (sim.Tipo == "COMP" && tipoExpr != "COMP" && tipoExpr != "DESC")
                     throw new ExcepcionSintactica($"Error Semántico: No se puede asignar '{tipoExpr}' a la variable entera '{sim.Nombre}'.");
-                else if (sim.Tipo == "FLOT" && (tipoExpr == "CAD" || tipoExpr == "BOOL"))
+                else if (sim.Tipo == "FLOT" && (tipoExpr == "CAD" || tipoExpr == "CAR" || tipoExpr == "LOGI" || tipoExpr == "BOOL" || tipoExpr == "NADA"))
                     throw new ExcepcionSintactica($"Error Semántico: No se puede asignar '{tipoExpr}' a la variable flotante '{sim.Nombre}'.");
                 else if (sim.Tipo == "CAR" && tipoExpr != "CAR")
                     throw new ExcepcionSintactica($"Error Semántico: No se puede asignar '{tipoExpr}' a la variable de caracter '{sim.Nombre}'.");
                 else if (sim.Tipo == "CAD" && tipoExpr != "CAD")
                     throw new ExcepcionSintactica($"Error Semántico: No se puede asignar '{tipoExpr}' a la variable de texto '{sim.Nombre}'.");
+                else if ((sim.Tipo == "LOGI" || sim.Tipo == "BOOL") && tipoExpr != "LOGI" && tipoExpr != "BOOL")
+                    throw new ExcepcionSintactica($"Error Semántico: No se puede asignar '{tipoExpr}' a la variable booleana (LOGI) '{sim.Nombre}'.");
                 
-                if (expr is NodoValor nv) sim.Valor = ExtraerValorDirecto(nv);
-                else sim.Valor = "Expresión";
+                if (_funcionActual != null)
+                {
+                    _funcionActual.Pasos.Add(new PasoFuncion { SimboloDestino = sim, Expresion = expr, EsRetorno = false });
+                    if (sim.Ambito != "Global")
+                    {
+                        sim.Valor = ResolverExpresion(expr);
+                    }
+                }
+                else
+                {
+                    sim.Valor = ResolverExpresion(expr);
+                }
                 sim.Inicializada = true;
                 
                 RegistrarTraduccion("ASIGNACION -> ID OPA EXPRESION");
@@ -999,9 +1752,9 @@ namespace ArchivoDeTokens
         }
 
         private void ParseARG12()
-        { // CNU | CAD | CAR
+        { // CNU | CAD | CAR | PR16 | PR17
             string t = TokenActual();
-            if (t == "CNU" || t == "CN" || t == "CAD" || t == "CAR") Match(t);
+            if (t == "CNU" || t == "CN" || t == "CAD" || t == "CAR" || t == "PR16" || t == "PR17") Match(t);
             else throw new Exception($"ARG12 inválido en CASO: {t}");
         }
 
@@ -1017,107 +1770,22 @@ namespace ArchivoDeTokens
             }
         }
 
-        // ParseExpresion sin arbol de expresiones
-        /*
-        private void ParseExpresion()
-        {
-            string t = TokenActual();
-
-            // Si empieza con comillas o es una constante de texto/cadena
-            if (t == "CAD" || t.StartsWith("cad"))
-            {
-                ParseValorCadena();
-            }
-            // Si es un número (CNU o CN) o abre un paréntesis, probablemente es una operación matemática
-            else if (t == "CNU" || t == "CN" || t == "ce07" || t.StartsWith("IDENT"))
-            {
-                // Evaluamos si es una expresión aritmética o un ID solo.
-                //ParseExpresionAritmetica();
-            }
-            else if (t == "PR16" || t == "PR17")
-            {
-                Match(TokenActual());
-            }else if (t == "OL2")
-            {
-                ParseIN14();
-            }
-            else
-            {
-                throw new Exception($"Valor o expresión inválida en la asignación. No se reconoce: '{t}'");
-            }
-        }
-        */
-
-
         // ParseExpresion con Arbol de Expresiones
         private NodoExpresion ParseExpresion()
         {
             string t = TokenActual();
 
-            // Cadenas de texto
-            if (t == "CAD" || t.StartsWith("cad"))
+            if (t == "CAD" || t.StartsWith("cad") || t == "CAR" || t.StartsWith("car") ||
+                t == "PR16" || t == "PR17" || t == "OL2" || t == "CNU" || t == "CN" ||
+                t == "ce07" || t.StartsWith("IDENT") || t == "ID")
             {
-                
-                Match(t);
-                return new NodoValor { TipoToken = t };
-            }
-            // Booleanos (PR16, PR17)
-            else if (t == "PR16" || t == "PR17")
-            {
-                Match(t);
-                return new NodoValor { TipoToken = t }; 
-            }
-            // Negaciones u operaciones lógicas
-            else if (t == "OL2")
-            {
-                // ParseIN14() ahora también tendría que retornar un NodoExpresion
-                return ParseIN14();
-            }
-            // Operaciones
-            else if (t == "CNU" || t == "CN" || t == "ce07" || t.StartsWith("IDENT") || t == "ID")
-            {
-                
-                return ParseCONDIC(); 
+                return ParseCONDIC();
             }
             else
             {
-                throw new ExcepcionSintactica($"Valor o expresión inválida en la asignación. No se reconoce: '{t}'");
+                throw new ExcepcionSintactica($"Valor o expresión inválida. No se reconoce: '{t}'");
             }
         }
-
-        // Operaciones sin arbol de expresiones
-        /*
-        private void ParseExpresionAritmetica()
-        {
-            ParseTerminoAritmetico();
-
-            // Si después del primer número o ID viene un operador (+, -, *, /)
-            while (TokenActual() == "OA1" || TokenActual() == "OA2" || TokenActual() == "OA3" || TokenActual() == "OA4" || TokenActual() == "OA5")
-            {
-                Match(TokenActual()); // Consumimos el operador (+, -, *, /)
-                ParseTerminoAritmetico();
-            }
-        }
-
-        private void ParseTerminoAritmetico()
-        {
-            string t = TokenActual();
-            if (t == "CNU" || t == "CN" || t.StartsWith("IDENT"))
-            {
-                Match(t); // Consume el número o la variable
-            }
-            else if (t == "ce07") // Paréntesis de apertura '('
-            {
-                Match("ce07");
-                ParseExpresionAritmetica(); // Permite sub-expresiones como (a + b)
-                Match("ce08"); // Paréntesis de cierre ')'
-            }
-            else
-            {
-                throw new Exception("Se esperaba un número, variable o '('");
-            }
-        }
-        */
 
         // Operaciones con Arbol de Expresiones
         private NodoExpresion ParseSumaResta()
@@ -1166,9 +1834,23 @@ namespace ArchivoDeTokens
 
             return nodoIzquierdo;
         }
+
         private NodoExpresion ParseFactor()
         {
             string t = TokenActual();
+
+            if (t == "OL2")
+            {
+                Match("OL2");
+                NodoExpresion operando = ParseFactor();
+                return new NodoUnario { Operador = "OL2", Operando = operando };
+            }
+
+            // Si es una llamada a función dentro de una expresión: @func ( ... )
+            if ((t.StartsWith("IDENT") || t == "ID") && TokenSiguiente() == "ce07")
+            {
+                return ParseLlamadaFuncionNodo();
+            }
 
             // Si es un número, variable, cadena, caracter o booleano, es una Hoja del árbol
             if (t == "CNU" || t == "CN" || t.StartsWith("IDENT") || t == "ID" || t == "CAD" || t == "CAR" || t == "PR16" || t == "PR17")
@@ -1187,14 +1869,14 @@ namespace ArchivoDeTokens
             else if (t == "ce07")
             {
                 Match("ce07");
-                NodoExpresion nodoInterior = ParseSumaResta(); // Se regresa al inicio de la jerarquía
+                NodoExpresion nodoInterior = ParseCONDIC(); // Se regresa al inicio de la jerarquía para soportar condiciones dentro de parentesis
                 Match("ce08");
 
                 return nodoInterior; // Se retorna el árbol que se formó dentro de los paréntesis
             }
             else
             {
-                throw new ExcepcionSintactica($"Se esperaba un número, variable o '(', pero se encontró '{t}'");
+                throw new ExcepcionSintactica($"Se esperaba un número, variable, llamada a función o '(', pero se encontró '{t}'");
             }
         }
 
@@ -1238,20 +1920,25 @@ namespace ArchivoDeTokens
                 ParseValorCondicion();
             }
         }*/
-        // Nivel 0 (La base de la pirámide): Condiciones Relacionales (>, <, ==, !=)
-        private NodoExpresion ParseCondicion()
+        // Nivel Relacional (>, >=, <, <=, ><, ==) y negación lógica unaria NAH (OL2) sobre expresiones relacionales
+        private NodoExpresion ParseRelacional()
         {
-            
+            if (TokenActual() == "OL2")
+            {
+                Match("OL2");
+                NodoExpresion operando = ParseRelacional();
+                return new NodoUnario { Operador = "OL2", Operando = operando };
+            }
+
             NodoExpresion nodoIzquierdo = ParseSumaResta();
 
-            while (TokenActual() == "OPR" || TokenActual().StartsWith("OR") || TokenActual() == "OL1")
+            while (TokenActual() == "OPR" || TokenActual().StartsWith("OR"))
             {
                 string operador = TokenActual();
-                Match(operador); // símbolo '>'
+                Match(operador);
 
                 NodoExpresion nodoDerecho = ParseSumaResta();
 
-                // Juntamos todo en el árbol
                 nodoIzquierdo = new NodoOperacion
                 {
                     Izquierdo = nodoIzquierdo,
@@ -1262,22 +1949,30 @@ namespace ArchivoDeTokens
 
             return nodoIzquierdo;
         }
+
+        private NodoExpresion ParseCondicion()
+        {
+            return ParseCONDIC();
+        }
+
+        // Nivel Lógico Binario (TMB / OL1, OLO / OL3): menor prioridad que los operadores relacionales
         private NodoExpresion ParseCONDIC()
+        {
+            NodoExpresion nodoIzquierdo = ParseRelacional();
+            while (TokenActual() == "OPL" || TokenActual() == "OL1" || TokenActual() == "OL3" || TokenActual() == "PR20" || TokenActual() == "PR21")
+            {
+                string operador = TokenActual();
+                Match(operador);
+                NodoExpresion nodoDerecho = ParseRelacional();
+                nodoIzquierdo = new NodoOperacion
                 {
-                    NodoExpresion nodoIzquierdo = ParseSumaResta();
-                    // Incluye tus tokens de OPR, OPL, OR, OL
-                    while (TokenActual() == "OPR" || TokenActual() == "OPL" || TokenActual().StartsWith("OR") || TokenActual().StartsWith("OL"))
-                    {
-                        string operador = TokenActual();
-                        Match(operador);
-                        NodoExpresion nodoDerecho = ParseSumaResta();
-                        nodoIzquierdo = new NodoOperacion
-                        {
-                            Izquierdo = nodoIzquierdo, Operador = operador, Derecho = nodoDerecho
-                        };
-                    }
-                    return nodoIzquierdo;
-                }
+                    Izquierdo = nodoIzquierdo,
+                    Operador = operador,
+                    Derecho = nodoDerecho
+                };
+            }
+            return nodoIzquierdo;
+        }
         private void ParseValorCondicion()
         {
             string t = TokenActual();
@@ -1289,6 +1984,44 @@ namespace ArchivoDeTokens
 
         #endregion
 
+        private bool EsLineaDeControlOBloqueSinFDL(string lineaLimpia, string lineaLista, string[] lineasCodigo, int numLinea)
+        {
+            if (lineaLimpia == "INI" || lineaLimpia == "INIC" || lineaLimpia == "FIN" ||
+                lineaLimpia == "SINO" || lineaLimpia == "VE" ||
+                lineaLista.EndsWith("{") || lineaLista.EndsWith("}") || lineaLista.EndsWith(":"))
+            {
+                return true;
+            }
+
+            // Revisar si la siguiente línea útil (no vacía y sin comentarios) inicia con '{'
+            bool siguienteIniciaConLlave = false;
+            for (int k = numLinea + 1; k < lineasCodigo.Length; k++)
+            {
+                string sig = lineasCodigo[k];
+                int idxCom = sig.IndexOf('#');
+                if (idxCom >= 0) sig = sig.Substring(0, idxCom);
+                sig = sig.Trim();
+                if (string.IsNullOrEmpty(sig)) continue;
+                if (sig.StartsWith("{")) siguienteIniciaConLlave = true;
+                break;
+            }
+
+            // Si es un encabezado de bloque (SI, CICLO, MTS, NINT, ACTIV, SINO, VE) cuya llave '{' está en la siguiente línea
+            if (siguienteIniciaConLlave)
+            {
+                return true;
+            }
+
+            if ((lineaLimpia.StartsWith("SI ") || lineaLimpia.StartsWith("SI(") ||
+                 lineaLimpia.StartsWith("CICLO ") || lineaLimpia.StartsWith("CICLO(") ||
+                 lineaLimpia.StartsWith("NINT ") || lineaLimpia.StartsWith("NINT(") ||
+                 lineaLimpia.StartsWith("ACTIV ")) && lineaLimpia.EndsWith(")"))
+            {
+                return true;
+            }
+
+            return false;
+        }
 
         private void btnLexico_Click(object sender, EventArgs e)
         {
@@ -1359,8 +2092,8 @@ namespace ArchivoDeTokens
                         continue;
                     }
 
-                    // Validar si la línea contiene únicamente palabras de control
-                    if (lineaLimpia == "INI" || lineaLimpia == "FIN" || lineaLista.EndsWith("{") || lineaLista.EndsWith("}") || lineaLista.EndsWith(":"))
+                    // Validar si la línea contiene palabras de control o encabezado de bloque cuya llave '{' está en la misma línea o en la siguiente
+                    if (EsLineaDeControlOBloqueSinFDL(lineaLimpia, lineaLista, lineasCodigo, numLinea))
                     {
                         tokenFDL = "";
                     }
@@ -1404,7 +2137,7 @@ namespace ArchivoDeTokens
                         {
                             continue; 
                         }
-                        if (estadoActual == 1 && (car == '(' || car == ')' || car == '{' || car == '}' || car == ':' || car == ';'))
+                        if (estadoActual == 1 && (car == '(' || car == ')' || car == '{' || car == '}' || car == ':' || car == ';' || car == ','))
                         {
                             string tokenEspecial = "";
                             if (car == '(') tokenEspecial = "ce07";
@@ -1412,12 +2145,16 @@ namespace ArchivoDeTokens
                             else if (car == '{') tokenEspecial = "ce09";
                             else if (car == '}') tokenEspecial = "ce10";
                             else if (car == ':') tokenEspecial = "ce11";
+                            else if (car == ',') tokenEspecial = "ce12";
                             else if (car == ';') tokenEspecial = "ce18";
 
                             tokensDeLinea += tokenEspecial + " ";
                             tokens += tokenEspecial + " ";
                             continue;
                         }
+                        bool delimitadorPegado = (!cadAbierta && !comentario && estadoActual != 1 && estadoActual != 139 && estadoActual != 140 &&
+                                                  (car == '(' || car == ')' || car == '{' || car == '}' || car == ':' || car == ';' || car == ','));
+
                         if (car == '"' && !comentario)
                         {
                             cadAbierta = !cadAbierta;
@@ -1425,7 +2162,7 @@ namespace ArchivoDeTokens
                         {
                             comentario = true;
                         }
-                        if (!char.IsWhiteSpace(car) || cadAbierta)
+                        if ((!char.IsWhiteSpace(car) || cadAbierta) && !delimitadorPegado)
                         {
                             valCadena += car;
                         }
@@ -1435,7 +2172,7 @@ namespace ArchivoDeTokens
                         {
                             strCar = "FDC";
                         }
-                        else if ((car == ' ' || car == '\t') && !cadAbierta && !comentario)
+                        else if (((car == ' ' || car == '\t') && !cadAbierta && !comentario) || delimitadorPegado)
                         {
                             strCar = "FDC";
                         }
@@ -1476,6 +2213,7 @@ namespace ArchivoDeTokens
                                 contE++;
                                 valCadena = "";
                                 estadoActual = 1;
+                                if (delimitadorPegado) numCaracter--;
                                 //contadorSimbolos--;
 
                             }
@@ -1506,7 +2244,7 @@ namespace ArchivoDeTokens
                                 val = matrizTransicion[int.Parse(celdaActual)]["CAT"] + " ";
                                 valCadena = "";
 
-                                if (strCar != "FDC")
+                                if (strCar != "FDC" || delimitadorPegado)
                                 {
                                     numCaracter--;
                                 }
@@ -1659,7 +2397,10 @@ namespace ArchivoDeTokens
 
         private void Form1_Load(object sender, EventArgs e)
         {
-
+            if (cmbModoRepresentacion != null && cmbModoRepresentacion.Items.Count > 0 && cmbModoRepresentacion.SelectedIndex < 0)
+            {
+                cmbModoRepresentacion.SelectedIndex = 0;
+            }
         }
 
         private void ActualizarNumerosDeLinea()
@@ -1820,7 +2561,7 @@ namespace ArchivoDeTokens
                     if (wordinterv != -1)
                     {
                         rtxt.Select(wordinterv, palabra.Length);
-                        rtxt.SelectionColor = Color.Red; // Cambia a rojo
+                        rtxt.SelectionColor = Color.Red; 
                         startindex = wordinterv + palabra.Length;
                     }
                     else
@@ -1927,8 +2668,20 @@ namespace ArchivoDeTokens
             punteroSintactico = 0;
             _currentMemoryOffset = 0x1000;
             _ambitoActual = "Global";
+            _funcionesDeclaradas.Clear();
+            _funcionActual = null;
             rtxtAnSintSINO.Clear();
             pasosTraza.Clear();
+            _ultimoCodigoIntermedio = null;
+
+            foreach (var sim in listaSimbolos)
+            {
+                sim.Tipo = null;
+                sim.Valor = null;
+                sim.Ambito = null;
+                sim.Direccion = null;
+                sim.Inicializada = false;
+            }
 
             // 2. Extraemos los tokens línea por línea manteniendo el control de en qué línea estaban
             string[] lineas = rtxtTokens.Lines;
@@ -1941,9 +2694,18 @@ namespace ArchivoDeTokens
                 string[] toks = lineaLimpia.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
                 
                 System.Text.RegularExpressions.MatchCollection numerosReales = null;
+                System.Text.RegularExpressions.MatchCollection cadenasReales = null;
+                System.Text.RegularExpressions.MatchCollection caracteresReales = null;
                 int cnuIndex = 0;
+                int cadIndex = 0;
+                int carIndex = 0;
                 if (i < lineasCodigo.Length) {
-                    numerosReales = System.Text.RegularExpressions.Regex.Matches(lineasCodigo[i], @"\d+(\.\d+)?");
+                    string codLinea = lineasCodigo[i];
+                    cadenasReales = System.Text.RegularExpressions.Regex.Matches(codLinea, "\"[^\"]*\"");
+                    caracteresReales = System.Text.RegularExpressions.Regex.Matches(codLinea, "'[^']*'");
+                    // Reemplazar cadenas, caracteres e identificadores para extraer solo constantes numéricas reales
+                    string codSinTextosNiIds = System.Text.RegularExpressions.Regex.Replace(codLinea, "\"[^\"]*\"|'[^']*'|@[A-Za-z0-9_]+", " ");
+                    numerosReales = System.Text.RegularExpressions.Regex.Matches(codSinTextosNiIds, @"\d+(\.\d+)?");
                 }
 
                 // Normalizaciones solicitadas (manteniendo tus tokens del lexer original)
@@ -1960,6 +2722,18 @@ namespace ArchivoDeTokens
                         if (numerosReales != null && cnuIndex < numerosReales.Count) {
                             lexema = numerosReales[cnuIndex].Value;
                             cnuIndex++;
+                        }
+                    }
+                    else if (tokenNormalizado == "CAD" || tokenNormalizado.StartsWith("cad")) {
+                        if (cadenasReales != null && cadIndex < cadenasReales.Count) {
+                            lexema = cadenasReales[cadIndex].Value;
+                            cadIndex++;
+                        }
+                    }
+                    else if (tokenNormalizado == "CAR" || tokenNormalizado.StartsWith("car")) {
+                        if (caracteresReales != null && carIndex < caracteresReales.Count) {
+                            lexema = caracteresReales[carIndex].Value;
+                            carIndex++;
                         }
                     }
 
@@ -1988,7 +2762,12 @@ namespace ArchivoDeTokens
                 }
                 else
                 {
-                    MessageBox.Show("¡Análisis Sintáctico Exitoso!\nEl código cumple con todas las reglas gramaticales.", "Sintaxis Correcta", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    var generadorCI = new GeneradorCodigoIntermedio(tokensSintacticosObj, listaSimbolos, palabrasReservadas);
+                    _ultimoCodigoIntermedio = generadorCI.GenerarTodo();
+                    CargarDatosCodigoIntermedioEnPestanas();
+                    rtxtAnSint.AppendText("\r\n" + _ultimoCodigoIntermedio.ResumenCompleto);
+
+                    MessageBox.Show("¡Análisis Sintáctico y Semántico Exitoso!\nEl código cumple con todas las reglas gramaticales y las pestañas de Código Intermedio han sido actualizadas.", "Sintaxis Correcta", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     await MostrarTrazaAnimada();
                 }
             }
@@ -1997,6 +2776,226 @@ namespace ArchivoDeTokens
                 // En caso de un fallo catastrófico (EOF inesperado sin punto de recuperación)
                 dtgErrsSint.Rows.Add(LineaActual(), ex.Message);
                 MessageBox.Show("El analizador se detuvo por un error estructural no recuperable.", "Fallo Crítico", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void btnCodigoIntermedio_Click(object sender, EventArgs e)
+        {
+            if (contE > 0)
+            {
+                MessageBox.Show("No se puede generar el Código Intermedio porque existen Errores Léxicos.", "Errores Léxicos Detectados", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(rtxtTokens.Text))
+            {
+                MessageBox.Show("Primero debe ejecutar el Analizador Léxico y el Analizador Sintáctico.", "Fase Previa Requerida", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+                return;
+            }
+
+            if (tokensSintacticosObj.Count == 0)
+            {
+                MessageBox.Show("Ejecute primero el Analizador Sintáctico para validar que el programa no tenga errores sintácticos ni semánticos antes de generar Código Intermedio.", "Análisis Sintáctico Requerido", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            if (listaErroresSintacticos.Count > 0)
+            {
+                MessageBox.Show($"No se puede generar el Código Intermedio porque el programa tiene {listaErroresSintacticos.Count} error(es) sintáctico(s)/semántico(s).", "Errores Sintácticos/Semánticos", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            var generadorCI = new GeneradorCodigoIntermedio(tokensSintacticosObj, listaSimbolos, palabrasReservadas);
+            _ultimoCodigoIntermedio = generadorCI.GenerarTodo();
+            CargarDatosCodigoIntermedioEnPestanas();
+            tabControlPrincipal.SelectedTab = tabPageNotaciones;
+        }
+
+        private void CargarDatosCodigoIntermedioEnPestanas()
+        {
+            if (_ultimoCodigoIntermedio == null) return;
+
+            if (cmbModoRepresentacion.SelectedIndex < 0 && cmbModoRepresentacion.Items.Count > 0)
+            {
+                cmbModoRepresentacion.SelectedIndex = 0;
+            }
+
+            cmbFiltroTriplos.Items.Clear();
+            cmbFiltroTriplos.Items.Add("Todos (Principal + Subtablas Encadenadas)");
+            foreach (var g in _ultimoCodigoIntermedio.Triplos.Select(t => t.GrupoTabla).Distinct())
+            {
+                cmbFiltroTriplos.Items.Add(g);
+            }
+            cmbFiltroTriplos.SelectedIndex = 0;
+
+            cmbFiltroCuadruplos.Items.Clear();
+            cmbFiltroCuadruplos.Items.Add("Todos (Principal + Subtablas Encadenadas)");
+            foreach (var g in _ultimoCodigoIntermedio.Cuadruplos.Select(c => c.GrupoTabla).Distinct())
+            {
+                cmbFiltroCuadruplos.Items.Add(g);
+            }
+            cmbFiltroCuadruplos.SelectedIndex = 0;
+
+            dgvIdentificadoresCI.Rows.Clear();
+            foreach (var sim in listaSimbolos)
+            {
+                dgvIdentificadoresCI.Rows.Add($"ID{sim.Num:D2} (IDENT{sim.Num})", sim.Nombre, sim.Tipo, sim.Valor);
+            }
+
+            dgvConstantesCI.Rows.Clear();
+            foreach (var c in _ultimoCodigoIntermedio.TablaConstantes)
+            {
+                dgvConstantesCI.Rows.Add(c.Indice.ToString("D2"), c.CodigoToken, c.Valor, c.TipoDato);
+            }
+
+            rtxtTokensPost.Text = _ultimoCodigoIntermedio.ProgramaTokensConPost ?? "";
+            ResaltarTokenPostEnRichTextBox(rtxtTokensPost);
+
+            rtxtTrazaP1P6.Text = _ultimoCodigoIntermedio.TrazaEsquemaP1P6 ?? "";
+            rtxtCodigoP.Text = _ultimoCodigoIntermedio.CodigoP ?? "";
+            // Ensamblador separado y mantenido oculto para fases futuras
+            rtxtEnsambladorOculto.Text = _ultimoCodigoIntermedio.CodigoEnsamblador ?? "";
+
+            ActualizarTablasCodigoIntermedioSegunModo();
+        }
+
+        private void ResaltarTokenPostEnRichTextBox(RichTextBox rtxt)
+        {
+            int start = 0;
+            while (start < rtxt.TextLength)
+            {
+                int idx = rtxt.Find("POST", start, RichTextBoxFinds.WholeWord);
+                if (idx != -1)
+                {
+                    rtxt.Select(idx, 4);
+                    rtxt.SelectionColor = Color.DarkBlue;
+                    rtxt.SelectionFont = new Font("Consolas", 10.2F, FontStyle.Bold);
+                    start = idx + 4;
+                }
+                else break;
+            }
+            rtxt.SelectionStart = 0;
+            rtxt.SelectionLength = 0;
+        }
+
+        private void cmbModoRepresentacion_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            ActualizarTablasCodigoIntermedioSegunModo();
+        }
+
+        private void cmbFiltroTriplos_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            PoblarTablaTriplosCI();
+        }
+
+        private void cmbFiltroCuadruplos_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            PoblarTablaCuadruplosCI();
+        }
+
+        private void ActualizarTablasCodigoIntermedioSegunModo()
+        {
+            if (_ultimoCodigoIntermedio == null) return;
+            PoblarTablaNotacionesCI();
+            PoblarTablaTriplosCI();
+            PoblarTablaCuadruplosCI();
+        }
+
+        private string FormatearCeldaCI(string fuente, string token)
+        {
+            if (string.IsNullOrEmpty(fuente) && string.IsNullOrEmpty(token)) return "";
+            int modo = cmbModoRepresentacion.SelectedIndex;
+            if (modo == 1) return fuente;
+            if (modo == 2) return string.IsNullOrEmpty(token) ? fuente : token;
+            if (string.IsNullOrEmpty(token) || fuente == token) return fuente;
+            return $"{fuente}  [{token}]";
+        }
+
+        private void PoblarTablaNotacionesCI()
+        {
+            dgvNotaciones.Rows.Clear();
+            if (_ultimoCodigoIntermedio == null) return;
+            int modo = cmbModoRepresentacion.SelectedIndex;
+            foreach (var n in _ultimoCodigoIntermedio.Notaciones)
+            {
+                string inf = modo == 2 ? n.InfijaTokens : (modo == 1 ? n.InfijaFuente : $"{n.InfijaFuente}  [{n.InfijaTokens}]");
+                string pre = modo == 2 ? n.PrefijaTokens : (modo == 1 ? n.PrefijaFuente : $"{n.PrefijaFuente}  [{n.PrefijaTokens}]");
+                string post = modo == 2 ? n.PostfijaTokens : n.PostfijaFuente;
+                dgvNotaciones.Rows.Add(n.Linea, n.TipoInstruccion, inf, pre, post, n.PostfijaTokens);
+            }
+        }
+
+        private void PoblarTablaTriplosCI()
+        {
+            dgvTriplos.Rows.Clear();
+            if (_ultimoCodigoIntermedio == null) return;
+            string filtro = cmbFiltroTriplos.SelectedItem?.ToString();
+            var lista = _ultimoCodigoIntermedio.Triplos.AsEnumerable();
+            if (!string.IsNullOrEmpty(filtro) && !filtro.StartsWith("Todos"))
+            {
+                lista = lista.Where(x => x.GrupoTabla == filtro);
+            }
+
+            foreach (var r in lista)
+            {
+                dgvTriplos.Rows.Add(
+                    r.GrupoTabla,
+                    r.Numero,
+                    FormatearCeldaCI(r.DatoObjeto, r.DatoObjetoToken),
+                    FormatearCeldaCI(r.DatoFuente, r.DatoFuenteToken),
+                    FormatearCeldaCI(r.Operador, r.OperadorToken),
+                    r.Descripcion);
+            }
+        }
+
+        private void PoblarTablaCuadruplosCI()
+        {
+            dgvCuadruplos.Rows.Clear();
+            if (_ultimoCodigoIntermedio == null) return;
+            string filtro = cmbFiltroCuadruplos.SelectedItem?.ToString();
+            var lista = _ultimoCodigoIntermedio.Cuadruplos.AsEnumerable();
+            if (!string.IsNullOrEmpty(filtro) && !filtro.StartsWith("Todos"))
+            {
+                lista = lista.Where(x => x.GrupoTabla == filtro);
+            }
+
+            foreach (var r in lista)
+            {
+                dgvCuadruplos.Rows.Add(
+                    r.GrupoTabla,
+                    r.Numero,
+                    FormatearCeldaCI(r.DatoObjeto, r.DatoObjetoToken),
+                    FormatearCeldaCI(r.DatoFuente1, r.DatoFuente1Token),
+                    FormatearCeldaCI(r.DatoFuente2, r.DatoFuente2Token),
+                    FormatearCeldaCI(r.Operacion, r.OperacionToken),
+                    r.Descripcion);
+            }
+        }
+
+        private void btnExportarCI_Click(object sender, EventArgs e)
+        {
+            if (_ultimoCodigoIntermedio == null)
+            {
+                MessageBox.Show("Primero genere el Código Intermedio antes de exportar.", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            using (SaveFileDialog sfd = new SaveFileDialog())
+            {
+                sfd.Filter = "Archivo de Texto (*.txt)|*.txt";
+                sfd.FileName = "Reporte_CodigoIntermedio.txt";
+                if (sfd.ShowDialog() == DialogResult.OK)
+                {
+                    string contenido =
+                        _ultimoCodigoIntermedio.ResumenCompleto + "\r\n\r\n" +
+                        "=== ARCHIVO DE TOKENS CON BANDERAS POST ===\r\n" +
+                        _ultimoCodigoIntermedio.ProgramaTokensConPost + "\r\n\r\n" +
+                        _ultimoCodigoIntermedio.TrazaEsquemaP1P6 + "\r\n\r\n" +
+                        _ultimoCodigoIntermedio.CodigoP;
+
+                    File.WriteAllText(sfd.FileName, contenido);
+                    MessageBox.Show("Reporte de Código Intermedio guardado exitosamente.", "Exportación Completa", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
             }
         }
 

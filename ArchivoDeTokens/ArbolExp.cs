@@ -27,4 +27,12 @@ namespace ArchivoDeTokens
         public string Operador { get; set; }      // "OL2"
         public NodoExpresion Operando { get; set; } // árbol que estaba entre los paréntesis
     }
+
+    public class NodoLlamadaFuncion : NodoExpresion
+    {
+        public string TokenFuncion { get; set; }
+        public string NombreFuncion { get; set; }
+        public List<NodoExpresion> Argumentos { get; set; } = new List<NodoExpresion>();
+        public int Linea { get; set; }
+    }
 }

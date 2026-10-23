@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace ArchivoDeTokens
 {
-    internal class Simbolo
+    public class Simbolo
     {
         public Simbolo() { 
         
