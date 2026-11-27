@@ -1,4 +1,4 @@
-namespace ArchivoDeTokens
+﻿namespace ArchivoDeTokens
 {
     partial class Form1
     {
@@ -40,6 +40,7 @@ namespace ArchivoDeTokens
             this.LineaSintáctico = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.ErrorSintáctico = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.btnCodigoIntermedio = new System.Windows.Forms.Button();
+            this.btnOptimizacion = new System.Windows.Forms.Button();
             this.btnAnalizadorSintactico = new System.Windows.Forms.Button();
             this.DgvSimbolos = new System.Windows.Forms.DataGridView();
             this.numero = new System.Windows.Forms.DataGridViewTextBoxColumn();
@@ -73,6 +74,12 @@ namespace ArchivoDeTokens
             this.btnExportarCI = new System.Windows.Forms.Button();
             this.lblTablaNotaciones = new System.Windows.Forms.Label();
             this.dgvNotaciones = new System.Windows.Forms.DataGridView();
+            this.colNotLinea = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colNotTipo = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colNotInfija = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colNotPrefija = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colNotPostfija = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colNotPostTokens = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.lblTokensPost = new System.Windows.Forms.Label();
             this.rtxtTokensPost = new System.Windows.Forms.RichTextBox();
             this.tabPageTriplos = new System.Windows.Forms.TabPage();
@@ -115,12 +122,68 @@ namespace ArchivoDeTokens
             this.rtxtCodigoP = new System.Windows.Forms.RichTextBox();
             this.lblEnsambladorOculto = new System.Windows.Forms.Label();
             this.rtxtEnsambladorOculto = new System.Windows.Forms.RichTextBox();
-            this.colNotLinea = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.colNotTipo = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.colNotInfija = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.colNotPrefija = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.colNotPostfija = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.colNotPostTokens = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.tabPageOptimizacion = new System.Windows.Forms.TabPage();
+            this.lblFiltroOptimizacion = new System.Windows.Forms.Label();
+            this.cmbFiltroOptimizacion = new System.Windows.Forms.ComboBox();
+            this.btnEjecutarOptimizacion = new System.Windows.Forms.Button();
+            this.btnCargarCodigoOpt = new System.Windows.Forms.Button();
+            this.btnExportarOpt = new System.Windows.Forms.Button();
+            this.lblLogOptimizaciones = new System.Windows.Forms.Label();
+            this.dgvOptimizaciones = new System.Windows.Forms.DataGridView();
+            this.colOptNum = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colOptCat = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colOptTec = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colOptUbic = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colOptAntes = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colOptDespues = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colOptJust = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.lblCodigoFuenteOpt = new System.Windows.Forms.Label();
+            this.rtxtCodigoFuenteOpt = new System.Windows.Forms.RichTextBox();
+            this.lblCodigoPOpt = new System.Windows.Forms.Label();
+            this.rtxtCodigoPOpt = new System.Windows.Forms.RichTextBox();
+            this.lblCuadruplosOpt = new System.Windows.Forms.Label();
+            this.dgvCuadruplosOpt = new System.Windows.Forms.DataGridView();
+            this.colCuaOptGrupo = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colCuaOptNum = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colCuaOptObj = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colCuaOptF1 = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colCuaOptF2 = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colCuaOptOp = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colCuaOptDesc = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.lblTriplosOpt = new System.Windows.Forms.Label();
+            this.dgvTriplosOpt = new System.Windows.Forms.DataGridView();
+            this.colTriOptGrupo = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colTriOptNum = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colTriOptObj = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colTriOptFte = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colTriOptOp = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colTriOptDesc = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.tabPageCostosFlujo = new System.Windows.Forms.TabPage();
+            this.lblCostosEjecucion = new System.Windows.Forms.Label();
+            this.dgvCostosEjecucion = new System.Windows.Forms.DataGridView();
+            this.colCostoConcepto = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colCostoAntes = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colCostoDespues = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colCostoAhorro = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colCostoMejora = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colCostoDetalle = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.lblCriteriosMejora = new System.Windows.Forms.Label();
+            this.dgvCriteriosMejora = new System.Windows.Forms.DataGridView();
+            this.colCritNombre = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colCritEstado = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colCritDetalle = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.lblTablaFlujoDatos = new System.Windows.Forms.Label();
+            this.dgvFlujoDatos = new System.Windows.Forms.DataGridView();
+            this.colFlujoBloque = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colFlujoGrupo = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colFlujoPred = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colFlujoSuc = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colFlujoDef = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colFlujoUse = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colFlujoIn = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colFlujoOut = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.lblGrafoCFG = new System.Windows.Forms.Label();
+            this.rtxtGrafoCFG = new System.Windows.Forms.RichTextBox();
             this.tabControlPrincipal.SuspendLayout();
             this.tabPageAnalizador.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dtgErrsSint)).BeginInit();
@@ -136,6 +199,14 @@ namespace ArchivoDeTokens
             this.tabPageEsquemaCodigoP.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvIdentificadoresCI)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.dgvConstantesCI)).BeginInit();
+            this.tabPageOptimizacion.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.dgvOptimizaciones)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.dgvCuadruplosOpt)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.dgvTriplosOpt)).BeginInit();
+            this.tabPageCostosFlujo.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.dgvCostosEjecucion)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.dgvCriteriosMejora)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.dgvFlujoDatos)).BeginInit();
             this.SuspendLayout();
             // 
             // tabControlPrincipal
@@ -145,6 +216,8 @@ namespace ArchivoDeTokens
             this.tabControlPrincipal.Controls.Add(this.tabPageTriplos);
             this.tabControlPrincipal.Controls.Add(this.tabPageCuadruplos);
             this.tabControlPrincipal.Controls.Add(this.tabPageEsquemaCodigoP);
+            this.tabControlPrincipal.Controls.Add(this.tabPageOptimizacion);
+            this.tabControlPrincipal.Controls.Add(this.tabPageCostosFlujo);
             this.tabControlPrincipal.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tabControlPrincipal.Location = new System.Drawing.Point(0, 0);
             this.tabControlPrincipal.Name = "tabControlPrincipal";
@@ -162,6 +235,7 @@ namespace ArchivoDeTokens
             this.tabPageAnalizador.Controls.Add(this.label7);
             this.tabPageAnalizador.Controls.Add(this.dtgErrsSint);
             this.tabPageAnalizador.Controls.Add(this.btnCodigoIntermedio);
+            this.tabPageAnalizador.Controls.Add(this.btnOptimizacion);
             this.tabPageAnalizador.Controls.Add(this.btnAnalizadorSintactico);
             this.tabPageAnalizador.Controls.Add(this.DgvSimbolos);
             this.tabPageAnalizador.Controls.Add(this.label4);
@@ -282,6 +356,18 @@ namespace ArchivoDeTokens
             this.btnCodigoIntermedio.Text = "Código Intermedio";
             this.btnCodigoIntermedio.UseVisualStyleBackColor = true;
             this.btnCodigoIntermedio.Click += new System.EventHandler(this.btnCodigoIntermedio_Click);
+            // 
+            // btnOptimizacion
+            // 
+            this.btnOptimizacion.Location = new System.Drawing.Point(1699, 555);
+            this.btnOptimizacion.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.btnOptimizacion.Name = "btnOptimizacion";
+            this.btnOptimizacion.Size = new System.Drawing.Size(140, 85);
+            this.btnOptimizacion.TabIndex = 29;
+            this.btnOptimizacion.TabStop = false;
+            this.btnOptimizacion.Text = "Optimización y Costos";
+            this.btnOptimizacion.UseVisualStyleBackColor = true;
+            this.btnOptimizacion.Click += new System.EventHandler(this.btnOptimizacion_Click);
             // 
             // btnAnalizadorSintactico
             // 
@@ -609,7 +695,7 @@ namespace ArchivoDeTokens
             this.cmbModoRepresentacion.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cmbModoRepresentacion.FormattingEnabled = true;
             this.cmbModoRepresentacion.Items.AddRange(new object[] {
-            "Ambos: Fuente + Tokens (Recomendado)",
+            "Ambos: Fuente + Tokens",
             "Lenguaje Fuente (@x, 24, +, =)",
             "Lenguaje de Tokens (IDENT1, CE01, OA1, opa)"});
             this.cmbModoRepresentacion.Location = new System.Drawing.Point(255, 18);
@@ -633,7 +719,7 @@ namespace ArchivoDeTokens
             this.lblTablaNotaciones.AutoSize = true;
             this.lblTablaNotaciones.Location = new System.Drawing.Point(27, 60);
             this.lblTablaNotaciones.Name = "lblTablaNotaciones";
-            this.lblTablaNotaciones.Size = new System.Drawing.Size(523, 20);
+            this.lblTablaNotaciones.Size = new System.Drawing.Size(497, 20);
             this.lblTablaNotaciones.TabIndex = 3;
             this.lblTablaNotaciones.Text = "Conversión de Expresiones entre Notaciones (Infija, Prefija y Postfija):";
             // 
@@ -656,6 +742,50 @@ namespace ArchivoDeTokens
             this.dgvNotaciones.RowHeadersWidth = 51;
             this.dgvNotaciones.Size = new System.Drawing.Size(1950, 520);
             this.dgvNotaciones.TabIndex = 4;
+            // 
+            // colNotLinea
+            // 
+            this.colNotLinea.FillWeight = 35F;
+            this.colNotLinea.HeaderText = "Línea";
+            this.colNotLinea.MinimumWidth = 8;
+            this.colNotLinea.Name = "colNotLinea";
+            this.colNotLinea.ReadOnly = true;
+            // 
+            // colNotTipo
+            // 
+            this.colNotTipo.FillWeight = 75F;
+            this.colNotTipo.HeaderText = "Tipo de Instrucción";
+            this.colNotTipo.MinimumWidth = 8;
+            this.colNotTipo.Name = "colNotTipo";
+            this.colNotTipo.ReadOnly = true;
+            // 
+            // colNotInfija
+            // 
+            this.colNotInfija.HeaderText = "Notación Infija";
+            this.colNotInfija.MinimumWidth = 8;
+            this.colNotInfija.Name = "colNotInfija";
+            this.colNotInfija.ReadOnly = true;
+            // 
+            // colNotPrefija
+            // 
+            this.colNotPrefija.HeaderText = "Notación Prefija (Polaca)";
+            this.colNotPrefija.MinimumWidth = 8;
+            this.colNotPrefija.Name = "colNotPrefija";
+            this.colNotPrefija.ReadOnly = true;
+            // 
+            // colNotPostfija
+            // 
+            this.colNotPostfija.HeaderText = "Notación Postfija (Polaca Inversa)";
+            this.colNotPostfija.MinimumWidth = 8;
+            this.colNotPostfija.Name = "colNotPostfija";
+            this.colNotPostfija.ReadOnly = true;
+            // 
+            // colNotPostTokens
+            // 
+            this.colNotPostTokens.HeaderText = "Postfija en Tokens";
+            this.colNotPostTokens.MinimumWidth = 8;
+            this.colNotPostTokens.Name = "colNotPostTokens";
+            this.colNotPostTokens.ReadOnly = true;
             // 
             // lblTokensPost
             // 
@@ -1076,49 +1206,635 @@ namespace ArchivoDeTokens
             this.rtxtEnsambladorOculto.Text = "";
             this.rtxtEnsambladorOculto.Visible = false;
             // 
-            // colNotLinea
+            // tabPageOptimizacion
             // 
-            this.colNotLinea.FillWeight = 35F;
-            this.colNotLinea.HeaderText = "Línea";
-            this.colNotLinea.MinimumWidth = 8;
-            this.colNotLinea.Name = "colNotLinea";
-            this.colNotLinea.ReadOnly = true;
+            this.tabPageOptimizacion.Controls.Add(this.lblFiltroOptimizacion);
+            this.tabPageOptimizacion.Controls.Add(this.cmbFiltroOptimizacion);
+            this.tabPageOptimizacion.Controls.Add(this.btnEjecutarOptimizacion);
+            this.tabPageOptimizacion.Controls.Add(this.btnCargarCodigoOpt);
+            this.tabPageOptimizacion.Controls.Add(this.btnExportarOpt);
+            this.tabPageOptimizacion.Controls.Add(this.lblLogOptimizaciones);
+            this.tabPageOptimizacion.Controls.Add(this.dgvOptimizaciones);
+            this.tabPageOptimizacion.Controls.Add(this.lblCodigoFuenteOpt);
+            this.tabPageOptimizacion.Controls.Add(this.rtxtCodigoFuenteOpt);
+            this.tabPageOptimizacion.Controls.Add(this.lblCodigoPOpt);
+            this.tabPageOptimizacion.Controls.Add(this.rtxtCodigoPOpt);
+            this.tabPageOptimizacion.Controls.Add(this.lblCuadruplosOpt);
+            this.tabPageOptimizacion.Controls.Add(this.dgvCuadruplosOpt);
+            this.tabPageOptimizacion.Controls.Add(this.lblTriplosOpt);
+            this.tabPageOptimizacion.Controls.Add(this.dgvTriplosOpt);
+            this.tabPageOptimizacion.Location = new System.Drawing.Point(4, 29);
+            this.tabPageOptimizacion.Name = "tabPageOptimizacion";
+            this.tabPageOptimizacion.Padding = new System.Windows.Forms.Padding(3);
+            this.tabPageOptimizacion.Size = new System.Drawing.Size(2011, 1207);
+            this.tabPageOptimizacion.TabIndex = 5;
+            this.tabPageOptimizacion.Text = "6. Optimización (Local, Ciclos, Global y Mirilla)";
+            this.tabPageOptimizacion.UseVisualStyleBackColor = true;
             // 
-            // colNotTipo
+            // lblFiltroOptimizacion
             // 
-            this.colNotTipo.FillWeight = 75F;
-            this.colNotTipo.HeaderText = "Tipo de Instrucción";
-            this.colNotTipo.MinimumWidth = 8;
-            this.colNotTipo.Name = "colNotTipo";
-            this.colNotTipo.ReadOnly = true;
+            this.lblFiltroOptimizacion.AutoSize = true;
+            this.lblFiltroOptimizacion.Location = new System.Drawing.Point(27, 22);
+            this.lblFiltroOptimizacion.Name = "lblFiltroOptimizacion";
+            this.lblFiltroOptimizacion.Size = new System.Drawing.Size(208, 20);
+            this.lblFiltroOptimizacion.TabIndex = 0;
+            this.lblFiltroOptimizacion.Text = "Filtrar Tipo de Optimización:";
             // 
-            // colNotInfija
+            // cmbFiltroOptimizacion
             // 
-            this.colNotInfija.HeaderText = "Notación Infija";
-            this.colNotInfija.MinimumWidth = 8;
-            this.colNotInfija.Name = "colNotInfija";
-            this.colNotInfija.ReadOnly = true;
+            this.cmbFiltroOptimizacion.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbFiltroOptimizacion.FormattingEnabled = true;
+            this.cmbFiltroOptimizacion.Items.AddRange(new object[] {
+            "Todas las Optimizaciones",
+            "Local",
+            "Ciclos",
+            "Global",
+            "Mirilla",
+            "Criterio / Seguridad"});
+            this.cmbFiltroOptimizacion.Location = new System.Drawing.Point(255, 18);
+            this.cmbFiltroOptimizacion.Name = "cmbFiltroOptimizacion";
+            this.cmbFiltroOptimizacion.Size = new System.Drawing.Size(300, 28);
+            this.cmbFiltroOptimizacion.TabIndex = 1;
+            this.cmbFiltroOptimizacion.SelectedIndexChanged += new System.EventHandler(this.cmbFiltroOptimizacion_SelectedIndexChanged);
             // 
-            // colNotPrefija
+            // btnEjecutarOptimizacion
             // 
-            this.colNotPrefija.HeaderText = "Notación Prefija (Polaca)";
-            this.colNotPrefija.MinimumWidth = 8;
-            this.colNotPrefija.Name = "colNotPrefija";
-            this.colNotPrefija.ReadOnly = true;
+            this.btnEjecutarOptimizacion.Location = new System.Drawing.Point(575, 14);
+            this.btnEjecutarOptimizacion.Name = "btnEjecutarOptimizacion";
+            this.btnEjecutarOptimizacion.Size = new System.Drawing.Size(200, 36);
+            this.btnEjecutarOptimizacion.TabIndex = 2;
+            this.btnEjecutarOptimizacion.Text = "Ejecutar Optimización";
+            this.btnEjecutarOptimizacion.UseVisualStyleBackColor = true;
+            this.btnEjecutarOptimizacion.Click += new System.EventHandler(this.btnOptimizacion_Click);
             // 
-            // colNotPostfija
+            // btnCargarCodigoOpt
             // 
-            this.colNotPostfija.HeaderText = "Notación Postfija (Polaca Inversa)";
-            this.colNotPostfija.MinimumWidth = 8;
-            this.colNotPostfija.Name = "colNotPostfija";
-            this.colNotPostfija.ReadOnly = true;
+            this.btnCargarCodigoOpt.Location = new System.Drawing.Point(790, 14);
+            this.btnCargarCodigoOpt.Name = "btnCargarCodigoOpt";
+            this.btnCargarCodigoOpt.Size = new System.Drawing.Size(290, 36);
+            this.btnCargarCodigoOpt.TabIndex = 3;
+            this.btnCargarCodigoOpt.Text = "Cargar Código Optimizado al Editor";
+            this.btnCargarCodigoOpt.UseVisualStyleBackColor = true;
+            this.btnCargarCodigoOpt.Click += new System.EventHandler(this.btnCargarCodigoOpt_Click);
             // 
-            // colNotPostTokens
+            // btnExportarOpt
             // 
-            this.colNotPostTokens.HeaderText = "Postfija en Tokens";
-            this.colNotPostTokens.MinimumWidth = 8;
-            this.colNotPostTokens.Name = "colNotPostTokens";
-            this.colNotPostTokens.ReadOnly = true;
+            this.btnExportarOpt.Location = new System.Drawing.Point(1095, 14);
+            this.btnExportarOpt.Name = "btnExportarOpt";
+            this.btnExportarOpt.Size = new System.Drawing.Size(270, 36);
+            this.btnExportarOpt.TabIndex = 4;
+            this.btnExportarOpt.Text = "Guardar Reporte Optimización .TXT";
+            this.btnExportarOpt.UseVisualStyleBackColor = true;
+            this.btnExportarOpt.Click += new System.EventHandler(this.btnExportarOpt_Click);
+            // 
+            // lblLogOptimizaciones
+            // 
+            this.lblLogOptimizaciones.AutoSize = true;
+            this.lblLogOptimizaciones.Location = new System.Drawing.Point(27, 60);
+            this.lblLogOptimizaciones.Name = "lblLogOptimizaciones";
+            this.lblLogOptimizaciones.Size = new System.Drawing.Size(440, 20);
+            this.lblLogOptimizaciones.TabIndex = 5;
+            this.lblLogOptimizaciones.Text = "Bitácora de Optimizaciones Aplicadas (Local, Ciclos, Global y Mirilla):";
+            // 
+            // dgvOptimizaciones
+            // 
+            this.dgvOptimizaciones.AllowUserToAddRows = false;
+            this.dgvOptimizaciones.AllowUserToDeleteRows = false;
+            this.dgvOptimizaciones.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            this.dgvOptimizaciones.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            this.dgvOptimizaciones.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
+            this.colOptNum,
+            this.colOptCat,
+            this.colOptTec,
+            this.colOptUbic,
+            this.colOptAntes,
+            this.colOptDespues,
+            this.colOptJust});
+            this.dgvOptimizaciones.Location = new System.Drawing.Point(27, 86);
+            this.dgvOptimizaciones.Name = "dgvOptimizaciones";
+            this.dgvOptimizaciones.ReadOnly = true;
+            this.dgvOptimizaciones.RowHeadersWidth = 51;
+            this.dgvOptimizaciones.Size = new System.Drawing.Size(1140, 480);
+            this.dgvOptimizaciones.TabIndex = 6;
+            // 
+            // colOptNum
+            // 
+            this.colOptNum.FillWeight = 25F;
+            this.colOptNum.HeaderText = "#";
+            this.colOptNum.MinimumWidth = 8;
+            this.colOptNum.Name = "colOptNum";
+            this.colOptNum.ReadOnly = true;
+            // 
+            // colOptCat
+            // 
+            this.colOptCat.FillWeight = 55F;
+            this.colOptCat.HeaderText = "Tipo";
+            this.colOptCat.MinimumWidth = 8;
+            this.colOptCat.Name = "colOptCat";
+            this.colOptCat.ReadOnly = true;
+            // 
+            // colOptTec
+            // 
+            this.colOptTec.FillWeight = 95F;
+            this.colOptTec.HeaderText = "Técnica";
+            this.colOptTec.MinimumWidth = 8;
+            this.colOptTec.Name = "colOptTec";
+            this.colOptTec.ReadOnly = true;
+            // 
+            // colOptUbic
+            // 
+            this.colOptUbic.FillWeight = 85F;
+            this.colOptUbic.HeaderText = "Ubicación";
+            this.colOptUbic.MinimumWidth = 8;
+            this.colOptUbic.Name = "colOptUbic";
+            this.colOptUbic.ReadOnly = true;
+            // 
+            // colOptAntes
+            // 
+            this.colOptAntes.FillWeight = 100F;
+            this.colOptAntes.HeaderText = "Antes";
+            this.colOptAntes.MinimumWidth = 8;
+            this.colOptAntes.Name = "colOptAntes";
+            this.colOptAntes.ReadOnly = true;
+            // 
+            // colOptDespues
+            // 
+            this.colOptDespues.FillWeight = 100F;
+            this.colOptDespues.HeaderText = "Después";
+            this.colOptDespues.MinimumWidth = 8;
+            this.colOptDespues.Name = "colOptDespues";
+            this.colOptDespues.ReadOnly = true;
+            // 
+            // colOptJust
+            // 
+            this.colOptJust.FillWeight = 140F;
+            this.colOptJust.HeaderText = "Justificación";
+            this.colOptJust.MinimumWidth = 8;
+            this.colOptJust.Name = "colOptJust";
+            this.colOptJust.ReadOnly = true;
+            // 
+            // lblCodigoFuenteOpt
+            // 
+            this.lblCodigoFuenteOpt.AutoSize = true;
+            this.lblCodigoFuenteOpt.Location = new System.Drawing.Point(1190, 60);
+            this.lblCodigoFuenteOpt.Name = "lblCodigoFuenteOpt";
+            this.lblCodigoFuenteOpt.Size = new System.Drawing.Size(340, 20);
+            this.lblCodigoFuenteOpt.TabIndex = 7;
+            this.lblCodigoFuenteOpt.Text = "Código Fuente Optimizado (Gramática Válida):";
+            // 
+            // rtxtCodigoFuenteOpt
+            // 
+            this.rtxtCodigoFuenteOpt.Font = new System.Drawing.Font("Consolas", 10F);
+            this.rtxtCodigoFuenteOpt.Location = new System.Drawing.Point(1190, 86);
+            this.rtxtCodigoFuenteOpt.Name = "rtxtCodigoFuenteOpt";
+            this.rtxtCodigoFuenteOpt.ReadOnly = true;
+            this.rtxtCodigoFuenteOpt.Size = new System.Drawing.Size(385, 480);
+            this.rtxtCodigoFuenteOpt.TabIndex = 8;
+            this.rtxtCodigoFuenteOpt.Text = "";
+            this.rtxtCodigoFuenteOpt.WordWrap = false;
+            // 
+            // lblCodigoPOpt
+            // 
+            this.lblCodigoPOpt.AutoSize = true;
+            this.lblCodigoPOpt.Location = new System.Drawing.Point(1592, 60);
+            this.lblCodigoPOpt.Name = "lblCodigoPOpt";
+            this.lblCodigoPOpt.Size = new System.Drawing.Size(250, 20);
+            this.lblCodigoPOpt.TabIndex = 9;
+            this.lblCodigoPOpt.Text = "Código P Optimizado (Mirilla):";
+            // 
+            // rtxtCodigoPOpt
+            // 
+            this.rtxtCodigoPOpt.Font = new System.Drawing.Font("Consolas", 10F);
+            this.rtxtCodigoPOpt.Location = new System.Drawing.Point(1592, 86);
+            this.rtxtCodigoPOpt.Name = "rtxtCodigoPOpt";
+            this.rtxtCodigoPOpt.ReadOnly = true;
+            this.rtxtCodigoPOpt.Size = new System.Drawing.Size(385, 480);
+            this.rtxtCodigoPOpt.TabIndex = 10;
+            this.rtxtCodigoPOpt.Text = "";
+            this.rtxtCodigoPOpt.WordWrap = false;
+            // 
+            // lblCuadruplosOpt
+            // 
+            this.lblCuadruplosOpt.AutoSize = true;
+            this.lblCuadruplosOpt.Location = new System.Drawing.Point(27, 582);
+            this.lblCuadruplosOpt.Name = "lblCuadruplosOpt";
+            this.lblCuadruplosOpt.Size = new System.Drawing.Size(200, 20);
+            this.lblCuadruplosOpt.TabIndex = 11;
+            this.lblCuadruplosOpt.Text = "Cuádruplos Optimizados:";
+            // 
+            // dgvCuadruplosOpt
+            // 
+            this.dgvCuadruplosOpt.AllowUserToAddRows = false;
+            this.dgvCuadruplosOpt.AllowUserToDeleteRows = false;
+            this.dgvCuadruplosOpt.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            this.dgvCuadruplosOpt.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            this.dgvCuadruplosOpt.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
+            this.colCuaOptGrupo,
+            this.colCuaOptNum,
+            this.colCuaOptObj,
+            this.colCuaOptF1,
+            this.colCuaOptF2,
+            this.colCuaOptOp,
+            this.colCuaOptDesc});
+            this.dgvCuadruplosOpt.Location = new System.Drawing.Point(27, 608);
+            this.dgvCuadruplosOpt.Name = "dgvCuadruplosOpt";
+            this.dgvCuadruplosOpt.ReadOnly = true;
+            this.dgvCuadruplosOpt.RowHeadersWidth = 51;
+            this.dgvCuadruplosOpt.Size = new System.Drawing.Size(965, 560);
+            this.dgvCuadruplosOpt.TabIndex = 12;
+            // 
+            // colCuaOptGrupo
+            // 
+            this.colCuaOptGrupo.FillWeight = 75F;
+            this.colCuaOptGrupo.HeaderText = "Tabla";
+            this.colCuaOptGrupo.MinimumWidth = 8;
+            this.colCuaOptGrupo.Name = "colCuaOptGrupo";
+            this.colCuaOptGrupo.ReadOnly = true;
+            // 
+            // colCuaOptNum
+            // 
+            this.colCuaOptNum.FillWeight = 30F;
+            this.colCuaOptNum.HeaderText = "#";
+            this.colCuaOptNum.MinimumWidth = 8;
+            this.colCuaOptNum.Name = "colCuaOptNum";
+            this.colCuaOptNum.ReadOnly = true;
+            // 
+            // colCuaOptObj
+            // 
+            this.colCuaOptObj.FillWeight = 60F;
+            this.colCuaOptObj.HeaderText = "Objeto";
+            this.colCuaOptObj.MinimumWidth = 8;
+            this.colCuaOptObj.Name = "colCuaOptObj";
+            this.colCuaOptObj.ReadOnly = true;
+            // 
+            // colCuaOptF1
+            // 
+            this.colCuaOptF1.FillWeight = 65F;
+            this.colCuaOptF1.HeaderText = "Fuente 1";
+            this.colCuaOptF1.MinimumWidth = 8;
+            this.colCuaOptF1.Name = "colCuaOptF1";
+            this.colCuaOptF1.ReadOnly = true;
+            // 
+            // colCuaOptF2
+            // 
+            this.colCuaOptF2.FillWeight = 65F;
+            this.colCuaOptF2.HeaderText = "Fuente 2";
+            this.colCuaOptF2.MinimumWidth = 8;
+            this.colCuaOptF2.Name = "colCuaOptF2";
+            this.colCuaOptF2.ReadOnly = true;
+            // 
+            // colCuaOptOp
+            // 
+            this.colCuaOptOp.FillWeight = 45F;
+            this.colCuaOptOp.HeaderText = "Op.";
+            this.colCuaOptOp.MinimumWidth = 8;
+            this.colCuaOptOp.Name = "colCuaOptOp";
+            this.colCuaOptOp.ReadOnly = true;
+            // 
+            // colCuaOptDesc
+            // 
+            this.colCuaOptDesc.FillWeight = 140F;
+            this.colCuaOptDesc.HeaderText = "Descripción";
+            this.colCuaOptDesc.MinimumWidth = 8;
+            this.colCuaOptDesc.Name = "colCuaOptDesc";
+            this.colCuaOptDesc.ReadOnly = true;
+            // 
+            // lblTriplosOpt
+            // 
+            this.lblTriplosOpt.AutoSize = true;
+            this.lblTriplosOpt.Location = new System.Drawing.Point(1012, 582);
+            this.lblTriplosOpt.Name = "lblTriplosOpt";
+            this.lblTriplosOpt.Size = new System.Drawing.Size(180, 20);
+            this.lblTriplosOpt.TabIndex = 13;
+            this.lblTriplosOpt.Text = "Triplos Optimizados:";
+            // 
+            // dgvTriplosOpt
+            // 
+            this.dgvTriplosOpt.AllowUserToAddRows = false;
+            this.dgvTriplosOpt.AllowUserToDeleteRows = false;
+            this.dgvTriplosOpt.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            this.dgvTriplosOpt.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            this.dgvTriplosOpt.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
+            this.colTriOptGrupo,
+            this.colTriOptNum,
+            this.colTriOptObj,
+            this.colTriOptFte,
+            this.colTriOptOp,
+            this.colTriOptDesc});
+            this.dgvTriplosOpt.Location = new System.Drawing.Point(1012, 608);
+            this.dgvTriplosOpt.Name = "dgvTriplosOpt";
+            this.dgvTriplosOpt.ReadOnly = true;
+            this.dgvTriplosOpt.RowHeadersWidth = 51;
+            this.dgvTriplosOpt.Size = new System.Drawing.Size(965, 560);
+            this.dgvTriplosOpt.TabIndex = 14;
+            // 
+            // colTriOptGrupo
+            // 
+            this.colTriOptGrupo.FillWeight = 75F;
+            this.colTriOptGrupo.HeaderText = "Tabla";
+            this.colTriOptGrupo.MinimumWidth = 8;
+            this.colTriOptGrupo.Name = "colTriOptGrupo";
+            this.colTriOptGrupo.ReadOnly = true;
+            // 
+            // colTriOptNum
+            // 
+            this.colTriOptNum.FillWeight = 30F;
+            this.colTriOptNum.HeaderText = "#";
+            this.colTriOptNum.MinimumWidth = 8;
+            this.colTriOptNum.Name = "colTriOptNum";
+            this.colTriOptNum.ReadOnly = true;
+            // 
+            // colTriOptObj
+            // 
+            this.colTriOptObj.FillWeight = 65F;
+            this.colTriOptObj.HeaderText = "Objeto";
+            this.colTriOptObj.MinimumWidth = 8;
+            this.colTriOptObj.Name = "colTriOptObj";
+            this.colTriOptObj.ReadOnly = true;
+            // 
+            // colTriOptFte
+            // 
+            this.colTriOptFte.FillWeight = 75F;
+            this.colTriOptFte.HeaderText = "Fuente";
+            this.colTriOptFte.MinimumWidth = 8;
+            this.colTriOptFte.Name = "colTriOptFte";
+            this.colTriOptFte.ReadOnly = true;
+            // 
+            // colTriOptOp
+            // 
+            this.colTriOptOp.FillWeight = 50F;
+            this.colTriOptOp.HeaderText = "Op.";
+            this.colTriOptOp.MinimumWidth = 8;
+            this.colTriOptOp.Name = "colTriOptOp";
+            this.colTriOptOp.ReadOnly = true;
+            // 
+            // colTriOptDesc
+            // 
+            this.colTriOptDesc.FillWeight = 145F;
+            this.colTriOptDesc.HeaderText = "Descripción";
+            this.colTriOptDesc.MinimumWidth = 8;
+            this.colTriOptDesc.Name = "colTriOptDesc";
+            this.colTriOptDesc.ReadOnly = true;
+            // 
+            // tabPageCostosFlujo
+            // 
+            this.tabPageCostosFlujo.Controls.Add(this.lblCostosEjecucion);
+            this.tabPageCostosFlujo.Controls.Add(this.dgvCostosEjecucion);
+            this.tabPageCostosFlujo.Controls.Add(this.lblCriteriosMejora);
+            this.tabPageCostosFlujo.Controls.Add(this.dgvCriteriosMejora);
+            this.tabPageCostosFlujo.Controls.Add(this.lblTablaFlujoDatos);
+            this.tabPageCostosFlujo.Controls.Add(this.dgvFlujoDatos);
+            this.tabPageCostosFlujo.Controls.Add(this.lblGrafoCFG);
+            this.tabPageCostosFlujo.Controls.Add(this.rtxtGrafoCFG);
+            this.tabPageCostosFlujo.Location = new System.Drawing.Point(4, 29);
+            this.tabPageCostosFlujo.Name = "tabPageCostosFlujo";
+            this.tabPageCostosFlujo.Padding = new System.Windows.Forms.Padding(3);
+            this.tabPageCostosFlujo.Size = new System.Drawing.Size(2011, 1207);
+            this.tabPageCostosFlujo.TabIndex = 6;
+            this.tabPageCostosFlujo.Text = "7. Costos y Flujo de Datos";
+            this.tabPageCostosFlujo.UseVisualStyleBackColor = true;
+            // 
+            // lblCostosEjecucion
+            // 
+            this.lblCostosEjecucion.AutoSize = true;
+            this.lblCostosEjecucion.Location = new System.Drawing.Point(27, 16);
+            this.lblCostosEjecucion.Name = "lblCostosEjecucion";
+            this.lblCostosEjecucion.Size = new System.Drawing.Size(550, 20);
+            this.lblCostosEjecucion.TabIndex = 0;
+            this.lblCostosEjecucion.Text = "Costos de Ejecución (Memoria, Registros, Pilas y Ciclos - Antes vs. Después):";
+            // 
+            // dgvCostosEjecucion
+            // 
+            this.dgvCostosEjecucion.AllowUserToAddRows = false;
+            this.dgvCostosEjecucion.AllowUserToDeleteRows = false;
+            this.dgvCostosEjecucion.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            this.dgvCostosEjecucion.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            this.dgvCostosEjecucion.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
+            this.colCostoConcepto,
+            this.colCostoAntes,
+            this.colCostoDespues,
+            this.colCostoAhorro,
+            this.colCostoMejora,
+            this.colCostoDetalle});
+            this.dgvCostosEjecucion.Location = new System.Drawing.Point(27, 42);
+            this.dgvCostosEjecucion.Name = "dgvCostosEjecucion";
+            this.dgvCostosEjecucion.ReadOnly = true;
+            this.dgvCostosEjecucion.RowHeadersWidth = 51;
+            this.dgvCostosEjecucion.Size = new System.Drawing.Size(1050, 410);
+            this.dgvCostosEjecucion.TabIndex = 1;
+            // 
+            // colCostoConcepto
+            // 
+            this.colCostoConcepto.FillWeight = 115F;
+            this.colCostoConcepto.HeaderText = "Métrica / Recurso";
+            this.colCostoConcepto.MinimumWidth = 8;
+            this.colCostoConcepto.Name = "colCostoConcepto";
+            this.colCostoConcepto.ReadOnly = true;
+            // 
+            // colCostoAntes
+            // 
+            this.colCostoAntes.FillWeight = 45F;
+            this.colCostoAntes.HeaderText = "Antes";
+            this.colCostoAntes.MinimumWidth = 8;
+            this.colCostoAntes.Name = "colCostoAntes";
+            this.colCostoAntes.ReadOnly = true;
+            // 
+            // colCostoDespues
+            // 
+            this.colCostoDespues.FillWeight = 45F;
+            this.colCostoDespues.HeaderText = "Después";
+            this.colCostoDespues.MinimumWidth = 8;
+            this.colCostoDespues.Name = "colCostoDespues";
+            this.colCostoDespues.ReadOnly = true;
+            // 
+            // colCostoAhorro
+            // 
+            this.colCostoAhorro.FillWeight = 45F;
+            this.colCostoAhorro.HeaderText = "Ahorro";
+            this.colCostoAhorro.MinimumWidth = 8;
+            this.colCostoAhorro.Name = "colCostoAhorro";
+            this.colCostoAhorro.ReadOnly = true;
+            // 
+            // colCostoMejora
+            // 
+            this.colCostoMejora.FillWeight = 50F;
+            this.colCostoMejora.HeaderText = "% Mejora";
+            this.colCostoMejora.MinimumWidth = 8;
+            this.colCostoMejora.Name = "colCostoMejora";
+            this.colCostoMejora.ReadOnly = true;
+            // 
+            // colCostoDetalle
+            // 
+            this.colCostoDetalle.FillWeight = 160F;
+            this.colCostoDetalle.HeaderText = "Detalle del Cálculo";
+            this.colCostoDetalle.MinimumWidth = 8;
+            this.colCostoDetalle.Name = "colCostoDetalle";
+            this.colCostoDetalle.ReadOnly = true;
+            // 
+            // lblCriteriosMejora
+            // 
+            this.lblCriteriosMejora.AutoSize = true;
+            this.lblCriteriosMejora.Location = new System.Drawing.Point(1100, 16);
+            this.lblCriteriosMejora.Name = "lblCriteriosMejora";
+            this.lblCriteriosMejora.Size = new System.Drawing.Size(420, 20);
+            this.lblCriteriosMejora.TabIndex = 2;
+            this.lblCriteriosMejora.Text = "Criterios para Mejorar el Código y Prevención de Errores:";
+            // 
+            // dgvCriteriosMejora
+            // 
+            this.dgvCriteriosMejora.AllowUserToAddRows = false;
+            this.dgvCriteriosMejora.AllowUserToDeleteRows = false;
+            this.dgvCriteriosMejora.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            this.dgvCriteriosMejora.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            this.dgvCriteriosMejora.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
+            this.colCritNombre,
+            this.colCritEstado,
+            this.colCritDetalle});
+            this.dgvCriteriosMejora.Location = new System.Drawing.Point(1100, 42);
+            this.dgvCriteriosMejora.Name = "dgvCriteriosMejora";
+            this.dgvCriteriosMejora.ReadOnly = true;
+            this.dgvCriteriosMejora.RowHeadersWidth = 51;
+            this.dgvCriteriosMejora.Size = new System.Drawing.Size(877, 410);
+            this.dgvCriteriosMejora.TabIndex = 3;
+            // 
+            // colCritNombre
+            // 
+            this.colCritNombre.FillWeight = 95F;
+            this.colCritNombre.HeaderText = "Criterio";
+            this.colCritNombre.MinimumWidth = 8;
+            this.colCritNombre.Name = "colCritNombre";
+            this.colCritNombre.ReadOnly = true;
+            // 
+            // colCritEstado
+            // 
+            this.colCritEstado.FillWeight = 60F;
+            this.colCritEstado.HeaderText = "Estado";
+            this.colCritEstado.MinimumWidth = 8;
+            this.colCritEstado.Name = "colCritEstado";
+            this.colCritEstado.ReadOnly = true;
+            // 
+            // colCritDetalle
+            // 
+            this.colCritDetalle.FillWeight = 180F;
+            this.colCritDetalle.HeaderText = "Verificación en el Programa";
+            this.colCritDetalle.MinimumWidth = 8;
+            this.colCritDetalle.Name = "colCritDetalle";
+            this.colCritDetalle.ReadOnly = true;
+            // 
+            // lblTablaFlujoDatos
+            // 
+            this.lblTablaFlujoDatos.AutoSize = true;
+            this.lblTablaFlujoDatos.Location = new System.Drawing.Point(27, 472);
+            this.lblTablaFlujoDatos.Name = "lblTablaFlujoDatos";
+            this.lblTablaFlujoDatos.Size = new System.Drawing.Size(680, 20);
+            this.lblTablaFlujoDatos.TabIndex = 4;
+            this.lblTablaFlujoDatos.Text = "Herramientas para el Análisis del Flujo de Datos (Bloques Básicos, CFG, DEF, USE, IN y OUT):";
+            // 
+            // dgvFlujoDatos
+            // 
+            this.dgvFlujoDatos.AllowUserToAddRows = false;
+            this.dgvFlujoDatos.AllowUserToDeleteRows = false;
+            this.dgvFlujoDatos.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            this.dgvFlujoDatos.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            this.dgvFlujoDatos.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
+            this.colFlujoBloque,
+            this.colFlujoGrupo,
+            this.colFlujoPred,
+            this.colFlujoSuc,
+            this.colFlujoDef,
+            this.colFlujoUse,
+            this.colFlujoIn,
+            this.colFlujoOut});
+            this.dgvFlujoDatos.Location = new System.Drawing.Point(27, 498);
+            this.dgvFlujoDatos.Name = "dgvFlujoDatos";
+            this.dgvFlujoDatos.ReadOnly = true;
+            this.dgvFlujoDatos.RowHeadersWidth = 51;
+            this.dgvFlujoDatos.Size = new System.Drawing.Size(1140, 670);
+            this.dgvFlujoDatos.TabIndex = 5;
+            // 
+            // colFlujoBloque
+            // 
+            this.colFlujoBloque.FillWeight = 40F;
+            this.colFlujoBloque.HeaderText = "Bloque";
+            this.colFlujoBloque.MinimumWidth = 8;
+            this.colFlujoBloque.Name = "colFlujoBloque";
+            this.colFlujoBloque.ReadOnly = true;
+            // 
+            // colFlujoGrupo
+            // 
+            this.colFlujoGrupo.FillWeight = 95F;
+            this.colFlujoGrupo.HeaderText = "Tabla / Rango";
+            this.colFlujoGrupo.MinimumWidth = 8;
+            this.colFlujoGrupo.Name = "colFlujoGrupo";
+            this.colFlujoGrupo.ReadOnly = true;
+            // 
+            // colFlujoPred
+            // 
+            this.colFlujoPred.FillWeight = 55F;
+            this.colFlujoPred.HeaderText = "Pred.";
+            this.colFlujoPred.MinimumWidth = 8;
+            this.colFlujoPred.Name = "colFlujoPred";
+            this.colFlujoPred.ReadOnly = true;
+            // 
+            // colFlujoSuc
+            // 
+            this.colFlujoSuc.FillWeight = 55F;
+            this.colFlujoSuc.HeaderText = "Suc.";
+            this.colFlujoSuc.MinimumWidth = 8;
+            this.colFlujoSuc.Name = "colFlujoSuc";
+            this.colFlujoSuc.ReadOnly = true;
+            // 
+            // colFlujoDef
+            // 
+            this.colFlujoDef.FillWeight = 75F;
+            this.colFlujoDef.HeaderText = "DEF";
+            this.colFlujoDef.MinimumWidth = 8;
+            this.colFlujoDef.Name = "colFlujoDef";
+            this.colFlujoDef.ReadOnly = true;
+            // 
+            // colFlujoUse
+            // 
+            this.colFlujoUse.FillWeight = 75F;
+            this.colFlujoUse.HeaderText = "USE";
+            this.colFlujoUse.MinimumWidth = 8;
+            this.colFlujoUse.Name = "colFlujoUse";
+            this.colFlujoUse.ReadOnly = true;
+            // 
+            // colFlujoIn
+            // 
+            this.colFlujoIn.FillWeight = 80F;
+            this.colFlujoIn.HeaderText = "IN (Vivas)";
+            this.colFlujoIn.MinimumWidth = 8;
+            this.colFlujoIn.Name = "colFlujoIn";
+            this.colFlujoIn.ReadOnly = true;
+            // 
+            // colFlujoOut
+            // 
+            this.colFlujoOut.FillWeight = 80F;
+            this.colFlujoOut.HeaderText = "OUT (Vivas)";
+            this.colFlujoOut.MinimumWidth = 8;
+            this.colFlujoOut.Name = "colFlujoOut";
+            this.colFlujoOut.ReadOnly = true;
+            // 
+            // lblGrafoCFG
+            // 
+            this.lblGrafoCFG.AutoSize = true;
+            this.lblGrafoCFG.Location = new System.Drawing.Point(1190, 472);
+            this.lblGrafoCFG.Name = "lblGrafoCFG";
+            this.lblGrafoCFG.Size = new System.Drawing.Size(440, 20);
+            this.lblGrafoCFG.TabIndex = 6;
+            this.lblGrafoCFG.Text = "Grafo de Flujo de Control (CFG) y Ecuaciones de Punto Fijo:";
+            // 
+            // rtxtGrafoCFG
+            // 
+            this.rtxtGrafoCFG.Font = new System.Drawing.Font("Consolas", 9.8F);
+            this.rtxtGrafoCFG.Location = new System.Drawing.Point(1190, 498);
+            this.rtxtGrafoCFG.Name = "rtxtGrafoCFG";
+            this.rtxtGrafoCFG.ReadOnly = true;
+            this.rtxtGrafoCFG.Size = new System.Drawing.Size(787, 670);
+            this.rtxtGrafoCFG.TabIndex = 7;
+            this.rtxtGrafoCFG.Text = "";
+            this.rtxtGrafoCFG.WordWrap = false;
             // 
             // Form1
             // 
@@ -1130,7 +1846,7 @@ namespace ArchivoDeTokens
             this.Controls.Add(this.tabControlPrincipal);
             this.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.Name = "Form1";
-            this.Text = "Analizador Léxico, Sintáctico, Semántico y Código Intermedio";
+            this.Text = "Analizador Léxico, Sintáctico, Semántico, Código Intermedio y Optimización";
             this.Load += new System.EventHandler(this.Form1_Load);
             this.KeyDown += new System.Windows.Forms.KeyEventHandler(this.Form1_KeyDown);
             this.tabControlPrincipal.ResumeLayout(false);
@@ -1153,6 +1869,16 @@ namespace ArchivoDeTokens
             this.tabPageEsquemaCodigoP.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvIdentificadoresCI)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.dgvConstantesCI)).EndInit();
+            this.tabPageOptimizacion.ResumeLayout(false);
+            this.tabPageOptimizacion.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.dgvOptimizaciones)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.dgvCuadruplosOpt)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.dgvTriplosOpt)).EndInit();
+            this.tabPageCostosFlujo.ResumeLayout(false);
+            this.tabPageCostosFlujo.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.dgvCostosEjecucion)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.dgvCriteriosMejora)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.dgvFlujoDatos)).EndInit();
             this.ResumeLayout(false);
 
         }
@@ -1250,5 +1976,68 @@ namespace ArchivoDeTokens
         private System.Windows.Forms.DataGridViewTextBoxColumn colNotPrefija;
         private System.Windows.Forms.DataGridViewTextBoxColumn colNotPostfija;
         private System.Windows.Forms.DataGridViewTextBoxColumn colNotPostTokens;
+        private System.Windows.Forms.Button btnOptimizacion;
+        private System.Windows.Forms.TabPage tabPageOptimizacion;
+        private System.Windows.Forms.Label lblFiltroOptimizacion;
+        private System.Windows.Forms.ComboBox cmbFiltroOptimizacion;
+        private System.Windows.Forms.Button btnEjecutarOptimizacion;
+        private System.Windows.Forms.Button btnCargarCodigoOpt;
+        private System.Windows.Forms.Button btnExportarOpt;
+        private System.Windows.Forms.Label lblLogOptimizaciones;
+        private System.Windows.Forms.DataGridView dgvOptimizaciones;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colOptNum;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colOptCat;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colOptTec;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colOptUbic;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colOptAntes;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colOptDespues;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colOptJust;
+        private System.Windows.Forms.Label lblCodigoFuenteOpt;
+        private System.Windows.Forms.RichTextBox rtxtCodigoFuenteOpt;
+        private System.Windows.Forms.Label lblCodigoPOpt;
+        private System.Windows.Forms.RichTextBox rtxtCodigoPOpt;
+        private System.Windows.Forms.Label lblCuadruplosOpt;
+        private System.Windows.Forms.DataGridView dgvCuadruplosOpt;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colCuaOptGrupo;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colCuaOptNum;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colCuaOptObj;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colCuaOptF1;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colCuaOptF2;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colCuaOptOp;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colCuaOptDesc;
+        private System.Windows.Forms.Label lblTriplosOpt;
+        private System.Windows.Forms.DataGridView dgvTriplosOpt;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colTriOptGrupo;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colTriOptNum;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colTriOptObj;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colTriOptFte;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colTriOptOp;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colTriOptDesc;
+        private System.Windows.Forms.TabPage tabPageCostosFlujo;
+        private System.Windows.Forms.Label lblCostosEjecucion;
+        private System.Windows.Forms.DataGridView dgvCostosEjecucion;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colCostoConcepto;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colCostoAntes;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colCostoDespues;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colCostoAhorro;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colCostoMejora;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colCostoDetalle;
+        private System.Windows.Forms.Label lblCriteriosMejora;
+        private System.Windows.Forms.DataGridView dgvCriteriosMejora;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colCritNombre;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colCritEstado;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colCritDetalle;
+        private System.Windows.Forms.Label lblTablaFlujoDatos;
+        private System.Windows.Forms.DataGridView dgvFlujoDatos;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colFlujoBloque;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colFlujoGrupo;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colFlujoPred;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colFlujoSuc;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colFlujoDef;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colFlujoUse;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colFlujoIn;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colFlujoOut;
+        private System.Windows.Forms.Label lblGrafoCFG;
+        private System.Windows.Forms.RichTextBox rtxtGrafoCFG;
     }
 }

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Configuration;
@@ -26,7 +26,7 @@ namespace ArchivoDeTokens
         {
             InitializeComponent();
             CargarMatrizEnMemoria();
-            lblEquipo.Text = "Equipo\nHiram García Guerra. #23100161\nJorge Arturo Mata Camacho. #C21100514\nReynaldo Daniel Reyes Parra. #23100202\n\nVersión: 2.1.7";
+            lblEquipo.Text = "Equipo\nHiram García Guerra. #23100161\nJorge Arturo Mata Camacho. #C21100514\nReynaldo Daniel Reyes Parra. #23100202\n\nVersión: 2.3.2.3";
             rtxTokens.Text = "1\n";
             rtxLineasCodigo.Text = "1\n";
 
@@ -170,6 +170,7 @@ namespace ArchivoDeTokens
         private StringBuilder trazaTopDown = new StringBuilder();
         private List<string> pasosTraza = new List<string>();
         private ResultadoCodigoIntermedio _ultimoCodigoIntermedio = null;
+        private ResultadoOptimizacion _ultimaOptimizacion = null;
 
         private void AsignarMemoria(Simbolo sim)
         {
@@ -2673,6 +2674,7 @@ namespace ArchivoDeTokens
             rtxtAnSintSINO.Clear();
             pasosTraza.Clear();
             _ultimoCodigoIntermedio = null;
+            _ultimaOptimizacion = null;
 
             foreach (var sim in listaSimbolos)
             {
@@ -2765,9 +2767,10 @@ namespace ArchivoDeTokens
                     var generadorCI = new GeneradorCodigoIntermedio(tokensSintacticosObj, listaSimbolos, palabrasReservadas);
                     _ultimoCodigoIntermedio = generadorCI.GenerarTodo();
                     CargarDatosCodigoIntermedioEnPestanas();
+                    EjecutarYCargarOptimizacion();
                     rtxtAnSint.AppendText("\r\n" + _ultimoCodigoIntermedio.ResumenCompleto);
 
-                    MessageBox.Show("¡Análisis Sintáctico y Semántico Exitoso!\nEl código cumple con todas las reglas gramaticales y las pestañas de Código Intermedio han sido actualizadas.", "Sintaxis Correcta", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show("¡Análisis Sintáctico y Semántico Exitoso!\nEl código cumple con todas las reglas gramaticales y las pestañas de Código Intermedio, Optimización, Costos y Flujo de Datos han sido actualizadas.", "Sintaxis Correcta", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     await MostrarTrazaAnimada();
                 }
             }
@@ -2808,6 +2811,7 @@ namespace ArchivoDeTokens
             var generadorCI = new GeneradorCodigoIntermedio(tokensSintacticosObj, listaSimbolos, palabrasReservadas);
             _ultimoCodigoIntermedio = generadorCI.GenerarTodo();
             CargarDatosCodigoIntermedioEnPestanas();
+            EjecutarYCargarOptimizacion();
             tabControlPrincipal.SelectedTab = tabPageNotaciones;
         }
 
@@ -2891,6 +2895,7 @@ namespace ArchivoDeTokens
         private void cmbFiltroCuadruplos_SelectedIndexChanged(object sender, EventArgs e)
         {
             PoblarTablaCuadruplosCI();
+            PoblarTablasIntermediasOptimizadas();
         }
 
         private void ActualizarTablasCodigoIntermedioSegunModo()
@@ -2899,6 +2904,7 @@ namespace ArchivoDeTokens
             PoblarTablaNotacionesCI();
             PoblarTablaTriplosCI();
             PoblarTablaCuadruplosCI();
+            PoblarTablasIntermediasOptimizadas();
         }
 
         private string FormatearCeldaCI(string fuente, string token)
@@ -3002,6 +3008,206 @@ namespace ArchivoDeTokens
         private void lblEquipo_Click(object sender, EventArgs e)
         {
 
+        }
+
+        // =========================================================================
+        // MÓDULO DE OPTIMIZACIÓN, COSTOS DE EJECUCIÓN Y ANÁLISIS DE FLUJO DE DATOS
+        // =========================================================================
+        private void btnOptimizacion_Click(object sender, EventArgs e)
+        {
+            if (contE > 0)
+            {
+                MessageBox.Show("No se puede ejecutar la Optimización porque existen Errores Léxicos.", "Errores Léxicos Detectados", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(rtxtTokens.Text))
+            {
+                MessageBox.Show("Primero debe ejecutar el Analizador Léxico y el Analizador Sintáctico.", "Fase Previa Requerida", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+                return;
+            }
+
+            if (tokensSintacticosObj.Count == 0)
+            {
+                MessageBox.Show("Ejecute primero el Analizador Sintáctico para validar la gramática y semántica antes de optimizar.", "Análisis Sintáctico Requerido", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            if (listaErroresSintacticos.Count > 0)
+            {
+                MessageBox.Show($"No se puede optimizar porque el programa contiene {listaErroresSintacticos.Count} error(es) sintáctico(s)/semántico(s).", "Errores Sintácticos/Semánticos", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (_ultimoCodigoIntermedio == null)
+            {
+                var generadorCI = new GeneradorCodigoIntermedio(tokensSintacticosObj, listaSimbolos, palabrasReservadas);
+                _ultimoCodigoIntermedio = generadorCI.GenerarTodo();
+                CargarDatosCodigoIntermedioEnPestanas();
+            }
+
+            EjecutarYCargarOptimizacion();
+            tabControlPrincipal.SelectedTab = tabPageOptimizacion;
+        }
+
+        private void EjecutarYCargarOptimizacion()
+        {
+            if (_ultimoCodigoIntermedio == null) return;
+
+            var optimizador = new OptimizadorCodigo(_ultimoCodigoIntermedio, tokensSintacticosObj, listaSimbolos, palabrasReservadas);
+            _ultimaOptimizacion = optimizador.OptimizarTodo();
+            CargarDatosOptimizacionEnPestanas();
+        }
+
+        private void CargarDatosOptimizacionEnPestanas()
+        {
+            if (_ultimaOptimizacion == null) return;
+
+            if (cmbFiltroOptimizacion.SelectedIndex < 0 && cmbFiltroOptimizacion.Items.Count > 0)
+            {
+                cmbFiltroOptimizacion.SelectedIndex = 0;
+            }
+
+            rtxtCodigoFuenteOpt.Text = _ultimaOptimizacion.CodigoFuenteOptimizado ?? "";
+            rtxtCodigoPOpt.Text = _ultimaOptimizacion.CodigoPOptimizado ?? "";
+            rtxtGrafoCFG.Text = _ultimaOptimizacion.ResumenFlujoDatos ?? "";
+
+            PoblarTablaOptimizaciones();
+            PoblarTablasIntermediasOptimizadas();
+            PoblarTablaCostosYCriteriosYFlujo();
+        }
+
+        private void cmbFiltroOptimizacion_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            PoblarTablaOptimizaciones();
+        }
+
+        private void PoblarTablaOptimizaciones()
+        {
+            dgvOptimizaciones.Rows.Clear();
+            if (_ultimaOptimizacion == null) return;
+
+            string filtro = cmbFiltroOptimizacion.SelectedItem?.ToString();
+            var lista = _ultimaOptimizacion.OptimizacionesAplicadas.AsEnumerable();
+            if (!string.IsNullOrEmpty(filtro) && !filtro.StartsWith("Todas"))
+            {
+                lista = lista.Where(x => x.Categoria == filtro);
+            }
+
+            foreach (var o in lista)
+            {
+                dgvOptimizaciones.Rows.Add(o.Numero, o.Categoria, o.Tecnica, o.Ubicacion, o.Antes, o.Despues, o.Justificacion);
+            }
+        }
+
+        private void PoblarTablasIntermediasOptimizadas()
+        {
+            dgvCuadruplosOpt.Rows.Clear();
+            dgvTriplosOpt.Rows.Clear();
+            if (_ultimaOptimizacion == null) return;
+
+            foreach (var r in _ultimaOptimizacion.CuadruplosOptimizados)
+            {
+                dgvCuadruplosOpt.Rows.Add(
+                    r.GrupoTabla,
+                    r.Numero,
+                    FormatearCeldaCI(r.DatoObjeto, r.DatoObjetoToken),
+                    FormatearCeldaCI(r.DatoFuente1, r.DatoFuente1Token),
+                    FormatearCeldaCI(r.DatoFuente2, r.DatoFuente2Token),
+                    FormatearCeldaCI(r.Operacion, r.OperacionToken),
+                    r.Descripcion);
+            }
+
+            foreach (var r in _ultimaOptimizacion.TriplosOptimizados)
+            {
+                dgvTriplosOpt.Rows.Add(
+                    r.GrupoTabla,
+                    r.Numero,
+                    FormatearCeldaCI(r.DatoObjeto, r.DatoObjetoToken),
+                    FormatearCeldaCI(r.DatoFuente, r.DatoFuenteToken),
+                    FormatearCeldaCI(r.Operador, r.OperadorToken),
+                    r.Descripcion);
+            }
+        }
+
+        private void PoblarTablaCostosYCriteriosYFlujo()
+        {
+            dgvCostosEjecucion.Rows.Clear();
+            dgvCriteriosMejora.Rows.Clear();
+            dgvFlujoDatos.Rows.Clear();
+            if (_ultimaOptimizacion == null) return;
+
+            foreach (var m in _ultimaOptimizacion.MetricasCostos)
+            {
+                int idxRow = dgvCostosEjecucion.Rows.Add(m.Concepto, m.Antes, m.Despues, m.Ahorro, m.MejoraPorcentaje, m.Detalle);
+                if (m.Ahorro > 0)
+                {
+                    dgvCostosEjecucion.Rows[idxRow].Cells[3].Style.BackColor = Color.FromArgb(220, 245, 225);
+                    dgvCostosEjecucion.Rows[idxRow].Cells[4].Style.BackColor = Color.FromArgb(220, 245, 225);
+                }
+            }
+
+            foreach (var c in _ultimaOptimizacion.CriteriosMejora)
+            {
+                int idxRow = dgvCriteriosMejora.Rows.Add(c.Criterio, c.Estado, c.Detalle);
+                if (c.Estado.Contains("Advertencia"))
+                {
+                    dgvCriteriosMejora.Rows[idxRow].Cells[1].Style.BackColor = Color.FromArgb(255, 243, 205);
+                }
+                else
+                {
+                    dgvCriteriosMejora.Rows[idxRow].Cells[1].Style.BackColor = Color.FromArgb(220, 245, 225);
+                }
+            }
+
+            foreach (var b in _ultimaOptimizacion.BloquesBasicos)
+            {
+                string preds = b.Predecesores.Count > 0 ? string.Join(", ", b.Predecesores) : "Inicio";
+                string sucs = b.Sucesores.Count > 0 ? string.Join(", ", b.Sucesores) : "Fin";
+                dgvFlujoDatos.Rows.Add(
+                    b.Id,
+                    $"{b.NombreAmigable} (Reg. {b.RangoRegistros})",
+                    preds,
+                    sucs,
+                    b.Def.Count > 0 ? string.Join(", ", b.Def) : "Ninguna",
+                    b.Use.Count > 0 ? string.Join(", ", b.Use) : "Ninguna",
+                    b.LiveIn.Count > 0 ? string.Join(", ", b.LiveIn) : "Ninguna",
+                    b.LiveOut.Count > 0 ? string.Join(", ", b.LiveOut) : "Ninguna");
+            }
+        }
+
+        private void btnCargarCodigoOpt_Click(object sender, EventArgs e)
+        {
+            if (_ultimaOptimizacion == null || string.IsNullOrWhiteSpace(_ultimaOptimizacion.CodigoFuenteOptimizado))
+            {
+                MessageBox.Show("Primero ejecute el análisis y la optimización para generar el código fuente optimizado.", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            rtxtCodigo.ReadOnly = false;
+            rtxtCodigo.Text = _ultimaOptimizacion.CodigoFuenteOptimizado;
+            tabControlPrincipal.SelectedTab = tabPageAnalizador;
+            MessageBox.Show("El código fuente optimizado ha sido cargado en el editor.\nPuede ejecutar el Analizador Léxico y Sintáctico para comprobar que cumple con la gramática y reglas del lenguaje.", "Código Optimizado Cargado", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        private void btnExportarOpt_Click(object sender, EventArgs e)
+        {
+            if (_ultimaOptimizacion == null)
+            {
+                MessageBox.Show("Primero ejecute la optimización antes de exportar el reporte.", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            using (SaveFileDialog sfd = new SaveFileDialog())
+            {
+                sfd.Filter = "Archivo de Texto (*.txt)|*.txt";
+                sfd.FileName = "Reporte_Optimizacion.txt";
+                if (sfd.ShowDialog() == DialogResult.OK)
+                {
+                    File.WriteAllText(sfd.FileName, _ultimaOptimizacion.ResumenEjecutivo);
+                    MessageBox.Show("Reporte de Optimización, Costos y Flujo de Datos guardado exitosamente.", "Exportación Completa", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+            }
         }
 
         private void RtxtCodigo_KeyDown(object sender, KeyEventArgs e)

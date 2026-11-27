@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -570,7 +570,7 @@ namespace ArchivoDeTokens
                         var segActual = new List<TokenIntermedio>();
                         foreach (var tk in internos)
                         {
-                            if (tk.Token == "ce03")
+                            if (tk.Token == "ce18" || tk.Token == "ce03")
                             {
                                 segmentos.Add(segActual);
                                 segActual = new List<TokenIntermedio>();
@@ -596,7 +596,7 @@ namespace ArchivoDeTokens
                                 var postSeg = ConvertirInfijaAPostfija(seg);
                                 sb.Append($" POST {string.Join(" ", postSeg.Select(x => x.Token))} POST");
                             }
-                            if (s < segmentos.Count - 1) sb.Append(" ce03");
+                            if (s < segmentos.Count - 1) sb.Append(" ce18");
                         }
                         for (int k = idxCe + 1; k < lineaToks.Count; k++)
                         {
