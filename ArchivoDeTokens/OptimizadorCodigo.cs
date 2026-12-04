@@ -91,6 +91,7 @@ namespace ArchivoDeTokens
         private int _contadorLog;
         private bool _divisionPorCeroDetectada;
         private int _efectosSecundariosProtegidos;
+        private HashSet<string> _varsMuertasEliminadas = new HashSet<string>();
 
         public OptimizadorCodigo(
             ResultadoCodigoIntermedio ciOriginal,
@@ -113,6 +114,7 @@ namespace ArchivoDeTokens
             _contadorLog = 0;
             _divisionPorCeroDetectada = false;
             _efectosSecundariosProtegidos = 0;
+            _varsMuertasEliminadas.Clear();
 
             var res = new ResultadoOptimizacion();
 
@@ -389,13 +391,13 @@ namespace ArchivoDeTokens
                     AgregarLog(log, "Local", "Reducción de Fuerza", $"{r.GrupoTabla} #{r.Numero}", antes, DescribirCuadruplo(r), "Cambiar potencia al cuadrado por multiplicación ahorra ciclos.");
                 }
             }
-            // Identidades booleanas TBM (AND) y OLO (OR)
-            else if ((op == "TBM" || r.OperacionToken == "OL1") && (f1 == "LEG" || f2 == "LEG" || f1 == "MENT" || f2 == "MENT"))
+            // Identidades booleanas TMB (AND) y OLO (OR)
+            else if ((op == "TMB" || r.OperacionToken == "OL1") && (f1 == "LEG" || f2 == "LEG" || f1 == "MENT" || f2 == "MENT"))
             {
-                if (f1 == "MENT" || f2 == "MENT") CambiarAAsignacion(r, "MENT", "PR17", "[Local] TBM con MENT siempre es MENT");
-                else if (f2 == "LEG") CambiarAAsignacion(r, f1, r.DatoFuente1Token, "[Local] TBM con LEG simplificado");
-                else CambiarAAsignacion(r, f2, r.DatoFuente2Token, "[Local] TBM con LEG simplificado");
-                AgregarLog(log, "Local", "Simplificación Lógica", $"{r.GrupoTabla} #{r.Numero}", antes, DescribirCuadruplo(r), "Simplifica operación lógica TBM con constante booleana.");
+                if (f1 == "MENT" || f2 == "MENT") CambiarAAsignacion(r, "MENT", "PR17", "[Local] TMB con MENT siempre es MENT");
+                else if (f2 == "LEG") CambiarAAsignacion(r, f1, r.DatoFuente1Token, "[Local] TMB con LEG simplificado");
+                else CambiarAAsignacion(r, f2, r.DatoFuente2Token, "[Local] TMB con LEG simplificado");
+                AgregarLog(log, "Local", "Simplificación Lógica", $"{r.GrupoTabla} #{r.Numero}", antes, DescribirCuadruplo(r), "Simplifica operación lógica TMB con constante booleana.");
             }
             else if ((op == "OLO" || r.OperacionToken == "OL3") && (f1 == "LEG" || f2 == "LEG" || f1 == "MENT" || f2 == "MENT"))
             {
@@ -659,6 +661,7 @@ namespace ArchivoDeTokens
 
                     if (varMuerta || tempMuerta)
                     {
+                        if (varMuerta) _varsMuertasEliminadas.Add(r.DatoObjeto);
                         AgregarLog(log, "Global", "Eliminación de Código Muerto", $"{r.GrupoTabla} #{r.Numero}",
                             DescribirCuadruplo(r), "(Eliminado)",
                             varMuerta ? $"La variable '{r.DatoObjeto}' nunca se lee después." : $"La temporal '{r.DatoObjeto}' no se vuelve a usar.");
@@ -776,7 +779,43 @@ namespace ArchivoDeTokens
             if (string.IsNullOrWhiteSpace(codigoP)) return "";
             var lineas = codigoP.Replace("\r\n", "\n").Split('\n').ToList();
 
-            for (int pasada = 0; pasada < 4; pasada++)
+            // 1. Eliminar bloques de asignación a variables ya detectadas como código muerto (sin llamadas ni E/S)
+            if (_varsMuertasEliminadas.Count > 0)
+            {
+                for (int i = 0; i < lineas.Count; i++)
+                {
+                    string l = LimpiarCodigoP(lineas[i]);
+                    if (!l.StartsWith("LDA ")) continue;
+                    string varDest = l.Substring(4).Trim();
+                    if (!_varsMuertasEliminadas.Contains(varDest)) continue;
+
+                    int fin = -1;
+                    bool esPuro = true;
+                    for (int k = i + 1; k < lineas.Count; k++)
+                    {
+                        string lk = LimpiarCodigoP(lineas[k]);
+                        if (string.IsNullOrEmpty(lk)) continue;
+                        if (lk == "STO") { fin = k; break; }
+                        if (lk.StartsWith("CUP ") || lk.StartsWith("WRT ") || lk.StartsWith("RDS ") ||
+                            lk.StartsWith("FJP ") || lk.StartsWith("UJP ") || lk.EndsWith(":") || lk.Contains("("))
+                        {
+                            esPuro = false;
+                            break;
+                        }
+                    }
+
+                    if (esPuro && fin > i)
+                    {
+                        int inicioBorrar = i;
+                        if (i > 0 && lineas[i - 1].TrimStart().StartsWith("; ---")) inicioBorrar = i - 1;
+                        lineas.RemoveRange(inicioBorrar, fin - inicioBorrar + 1);
+                        i = Math.Max(-1, inicioBorrar - 1);
+                    }
+                }
+            }
+
+            // 2. Ventana deslizante de Mirilla sobre instrucciones de Código P
+            for (int pasada = 0; pasada < 5; pasada++)
             {
                 bool cambio = false;
                 for (int i = 0; i < lineas.Count - 1; i++)
@@ -951,7 +990,7 @@ namespace ArchivoDeTokens
             var inicioGrupoABloque = new Dictionary<string, string>();
             int numB = 1;
 
-            // 1. Dividir en Bloques Básicos buscando líderes (inicio, destino de salto, después de salto)
+            // Dividir en Bloques Básicos buscando líderes (inicio, destino de salto, después de salto)
             foreach (var g in cuadruplos.GroupBy(c => c.GrupoTabla))
             {
                 var filas = g.ToList();
@@ -1297,7 +1336,7 @@ namespace ArchivoDeTokens
                 .Select(g => g.Select(t => new TokenFuente { Token = t.Valor, Lexema = LexemaFuente(t) }).ToList())
                 .ToList();
 
-            // Contar usos globales de cada variable para omitir variables muertas de forma segura
+            // 1. Contar usos globales de cada variable y detectar variables que cambian en ciclos
             var usos = new Dictionary<string, int>();
             var modificadasEnCiclo = new HashSet<string>();
             int profCiclo = 0;
@@ -1327,7 +1366,8 @@ namespace ArchivoDeTokens
                 .LastOrDefault(v => v != null);
 
             var constantes = new Dictionary<string, TokenFuente>();
-            var salida = new List<string>();
+            var copiasLocales = new Dictionary<string, TokenFuente>();
+            var salidaTokens = new List<(int Indent, List<TokenFuente> Tokens)>();
             int indent = 0;
             int nivelLlaves = 0;
 
@@ -1340,58 +1380,243 @@ namespace ArchivoDeTokens
                 bool cierra = p0 == "ce10";
                 bool abre = ln.Any(t => t.Token == "ce09");
 
-                if (cierra) { indent = Math.Max(0, indent - 1); nivelLlaves = Math.Max(0, nivelLlaves - 1); constantes.Clear(); }
+                if (cierra)
+                {
+                    indent = Math.Max(0, indent - 1);
+                    nivelLlaves = Math.Max(0, nivelLlaves - 1);
+                    constantes.Clear();
+                    copiasLocales.Clear();
+                }
 
+                // 2. Simplificación y eliminación de ramas inalcanzables en SI ( cond ) { ... } [SINO { ... }]
+                if (p0 == "PR11" && abre)
+                {
+                    int idxAb = ln.FindIndex(t => t.Token == "ce07");
+                    int idxCe = ln.FindLastIndex(t => t.Token == "ce08");
+                    if (idxAb >= 0 && idxCe > idxAb)
+                    {
+                        var condOrig = ln.Skip(idxAb + 1).Take(idxCe - idxAb - 1).ToList();
+                        var condOpt = SimplificarExpresionFuente(PropagarEnListaFuente(condOrig, constantes, copiasLocales, modificadasEnCiclo));
+
+                        int idxCierreSi = BuscarCierreBloqueFuente(lineas, i);
+                        bool tieneSinoEnCierre = idxCierreSi > i && lineas[idxCierreSi].Any(t => t.Token == "PR12");
+                        int idxInicioSino = tieneSinoEnCierre ? idxCierreSi : BuscarSiguienteLineaNoVacia(lineas, idxCierreSi + 1);
+                        bool tieneSinoSeparado = !tieneSinoEnCierre && idxInicioSino > idxCierreSi && idxInicioSino < lineas.Count && lineas[idxInicioSino][0].Token == "PR12";
+                        bool tieneSino = tieneSinoEnCierre || tieneSinoSeparado;
+                        int idxCierreSino = tieneSino ? BuscarCierreBloqueFuente(lineas, idxInicioSino) : -1;
+
+                        if (condOpt.Count == 1 && condOpt[0].Lexema == "LEG" && idxCierreSi > i)
+                        {
+                            // Condición siempre verdadera: conservar solo el interior del SI y borrar el SINO completo
+                            if (tieneSino && idxCierreSino >= idxInicioSino)
+                            {
+                                for (int k = idxCierreSi; k <= idxCierreSino; k++) lineas[k].Clear();
+                            }
+                            else
+                            {
+                                lineas[idxCierreSi].Clear();
+                            }
+                            continue; // Omitir encabezado SI (...) {
+                        }
+                        if (condOpt.Count == 1 && condOpt[0].Lexema == "MENT" && idxCierreSi > i)
+                        {
+                            // Condición siempre falsa: borrar el bloque SI completo y conservar solo el interior del SINO (si existe)
+                            for (int k = i; k <= idxCierreSi; k++) lineas[k].Clear();
+                            if (tieneSino && idxCierreSino > idxInicioSino)
+                            {
+                                if (tieneSinoSeparado) lineas[idxInicioSino].Clear();
+                                lineas[idxCierreSino].Clear();
+                            }
+                            continue;
+                        }
+
+                        // Condición dinámica pero simplificada
+                        var nuevoSi = new List<TokenFuente>();
+                        nuevoSi.AddRange(ln.Take(idxAb + 1));
+                        nuevoSi.AddRange(condOpt);
+                        nuevoSi.AddRange(ln.Skip(idxCe));
+                        salidaTokens.Add((indent, nuevoSi));
+                        indent++;
+                        nivelLlaves++;
+                        copiasLocales.Clear();
+                        continue;
+                    }
+                }
+
+                // 3. Optimización de asignaciones y declaraciones simples
                 int idxEq = ln.FindIndex(t => t.Token == "opa" || t.Token == "OPA");
                 int idxFdl = ln.FindIndex(t => t.Token == "FDL");
 
-                // Optimizar asignaciones simples
                 if (idxEq > 0 && idxFdl > idxEq && p0 != "PR7" && p0 != "PR11" && p0 != "PR8" && p0 != "PR26")
                 {
                     string varDest = ln[idxEq - 1].Lexema;
                     var der = ln.Skip(idxEq + 1).Take(idxFdl - idxEq - 1).ToList();
                     bool tieneCall = Enumerable.Range(0, Math.Max(0, der.Count - 1)).Any(k => der[k].Token.StartsWith("IDENT") && der[k + 1].Token == "ce07");
+                    bool esDeclaracionLocal = EsTipoDatoFuente(p0);
 
-                    // Eliminar variable muerta en el bloque principal
-                    if (nivelLlaves == 0 && !usos.ContainsKey(varDest) && !tieneCall && (hayControlOSalida || varDest != ultimaVar))
+                    // Eliminar variable muerta (en bloque principal o declaración local nunca leída dentro de función/bloque)
+                    if ((nivelLlaves == 0 || esDeclaracionLocal) && !usos.ContainsKey(varDest) && !tieneCall && (hayControlOSalida || varDest != ultimaVar))
                         continue;
 
-                    // Propagar constantes conocidas y simplificar expresión
-                    var derOpt = new List<TokenFuente>();
-                    for (int k = 0; k < der.Count; k++)
-                    {
-                        bool esLlamada = k + 1 < der.Count && der[k + 1].Token == "ce07";
-                        if (der[k].Token.StartsWith("IDENT") && !esLlamada && !modificadasEnCiclo.Contains(der[k].Lexema) && constantes.TryGetValue(der[k].Lexema, out var cv))
-                            derOpt.Add(new TokenFuente { Token = cv.Token, Lexema = cv.Lexema });
-                        else
-                            derOpt.Add(der[k]);
-                    }
+                    // Propagar constantes y copias locales, y simplificar la expresión completa (aritmética, lógica y argumentos)
+                    var derProp = PropagarEnListaFuente(der, constantes, copiasLocales, modificadasEnCiclo);
+                    var derOpt = SimplificarExpresionFuente(derProp);
 
-                    derOpt = SimplificarExpresionFuente(derOpt);
-                    if (derOpt.Count == 1 && EsConstante(derOpt[0].Lexema) && nivelLlaves == 0) constantes[varDest] = derOpt[0];
-                    else constantes.Remove(varDest);
+                    // Actualizar estado de constantes y copias locales
+                    constantes.Remove(varDest);
+                    copiasLocales.Remove(varDest);
+                    foreach (var k in copiasLocales.Where(x => x.Value.Lexema == varDest).Select(x => x.Key).ToList())
+                        copiasLocales.Remove(k);
+
+                    if (derOpt.Count == 1 && EsConstante(derOpt[0].Lexema) && nivelLlaves == 0)
+                        constantes[varDest] = derOpt[0];
+                    else if (derOpt.Count == 1 && derOpt[0].Token.StartsWith("IDENT") && derOpt[0].Lexema != varDest && !modificadasEnCiclo.Contains(derOpt[0].Lexema))
+                        copiasLocales[varDest] = derOpt[0];
 
                     var nueva = ln.Take(idxEq + 1).Concat(derOpt).Append(new TokenFuente { Token = "FDL", Lexema = "~" }).ToList();
-                    salida.Add(new string(' ', indent * 4) + string.Join(" ", nueva.Select(x => x.Lexema)));
+                    salidaTokens.Add((indent, nueva));
                     continue;
                 }
 
-                // Extraer invariantes puras antes del encabezado de CICLO / MTS
+                // 4. Extraer invariantes puras antes del encabezado de CICLO / MTS
                 if ((p0 == "PR7" || p0 == "PR8") && abre)
                 {
-                    foreach (var inv in ExtraerInvariantesFuente(lineas, i))
-                        salida.Add(new string(' ', indent * 4) + string.Join(" ", inv.Select(x => x.Lexema)));
-                    constantes.Clear();
+                    foreach (var inv in ExtraerInvariantesFuente(lineas, i, constantes, modificadasEnCiclo))
+                        salidaTokens.Add((indent, inv));
+                    foreach (var mv in modificadasEnCiclo) constantes.Remove(mv);
+                    copiasLocales.Clear();
                 }
 
-                salida.Add(new string(' ', indent * 4) + string.Join(" ", ln.Select(x => x.Lexema)));
+                // 5. En entrada de teclado VIENE (PR13), invalidar constantes y copias de la variable leída
+                if (p0 == "PR13")
+                {
+                    foreach (var tkVar in ln.Where(t => t.Token.StartsWith("IDENT")))
+                    {
+                        string varLeida = tkVar.Lexema;
+                        constantes.Remove(varLeida);
+                        copiasLocales.Remove(varLeida);
+                        foreach (var k in copiasLocales.Where(x => x.Value.Lexema == varLeida).Select(x => x.Key).ToList())
+                            copiasLocales.Remove(k);
+                    }
+                }
+
+                // 5b. En encabezados de función ACTIV, reiniciar copias locales
+                if (p0 == "PR26")
+                {
+                    copiasLocales.Clear();
+                }
+
+                salidaTokens.Add((indent, ln));
                 if (abre) { indent++; nivelLlaves++; }
             }
 
-            return string.Join(Environment.NewLine, salida);
+            // 6. Segunda pasada rápida: si tras propagar constantes/copias alguna declaración local quedó con 0 usos en salidaTokens, eliminarla
+            for (int pas = 0; pas < 3; pas++)
+            {
+                var usosFinales = new HashSet<string>();
+                foreach (var item in salidaTokens)
+                {
+                    var tks = item.Tokens;
+                    if (tks.Count == 0) continue;
+                    string p0 = tks[0].Token;
+                    int eq = tks.FindIndex(t => t.Token == "opa" || t.Token == "OPA");
+                    for (int k = 0; k < tks.Count; k++)
+                    {
+                        if (!tks[k].Token.StartsWith("IDENT")) continue;
+                        if (p0 != "PR26" && p0 != "PR7" && eq > 0 && k == eq - 1) continue;
+                        usosFinales.Add(tks[k].Lexema);
+                    }
+                }
+
+                bool quito = false;
+                for (int idx = salidaTokens.Count - 1; idx >= 0; idx--)
+                {
+                    var tks = salidaTokens[idx].Tokens;
+                    if (tks.Count < 4) continue;
+                    string p0 = tks[0].Token;
+                    if (!EsTipoDatoFuente(p0)) continue;
+                    int eq = tks.FindIndex(t => t.Token == "opa" || t.Token == "OPA");
+                    if (eq <= 0 || !tks[eq - 1].Token.StartsWith("IDENT")) continue;
+
+                    string vDest = tks[eq - 1].Lexema;
+                    var der = tks.Skip(eq + 1).ToList();
+                    bool tieneCall = Enumerable.Range(0, Math.Max(0, der.Count - 1)).Any(k => der[k].Token.StartsWith("IDENT") && der[k + 1].Token == "ce07");
+                    if (!usosFinales.Contains(vDest) && !tieneCall && (hayControlOSalida || vDest != ultimaVar))
+                    {
+                        salidaTokens.RemoveAt(idx);
+                        quito = true;
+                    }
+                }
+                if (!quito) break;
+            }
+
+            return string.Join(Environment.NewLine, salidaTokens.Select(x => new string(' ', x.Indent * 4) + string.Join(" ", x.Tokens.Select(t => t.Lexema))));
         }
 
-        private List<List<TokenFuente>> ExtraerInvariantesFuente(List<List<TokenFuente>> lineas, int idxCiclo)
+        private static List<TokenFuente> PropagarEnListaFuente(
+            List<TokenFuente> origen,
+            Dictionary<string, TokenFuente> constantes,
+            Dictionary<string, TokenFuente> copiasLocales,
+            HashSet<string> modificadasEnCiclo)
+        {
+            var res = new List<TokenFuente>();
+            for (int k = 0; k < origen.Count; k++)
+            {
+                bool esLlamada = k + 1 < origen.Count && origen[k + 1].Token == "ce07";
+                if (origen[k].Token.StartsWith("IDENT") && !esLlamada && !modificadasEnCiclo.Contains(origen[k].Lexema))
+                {
+                    if (constantes.TryGetValue(origen[k].Lexema, out var cv))
+                    {
+                        res.Add(new TokenFuente { Token = cv.Token, Lexema = cv.Lexema });
+                        continue;
+                    }
+                    if (copiasLocales.TryGetValue(origen[k].Lexema, out var cp))
+                    {
+                        res.Add(new TokenFuente { Token = cp.Token, Lexema = cp.Lexema });
+                        continue;
+                    }
+                }
+                res.Add(origen[k]);
+            }
+            return res;
+        }
+
+        private static int BuscarCierreBloqueFuente(List<List<TokenFuente>> lineas, int idxApertura)
+        {
+            int nivel = 0;
+            for (int k = idxApertura; k < lineas.Count; k++)
+            {
+                var l = lineas[k];
+                if (l.Count == 0) continue;
+                // Si la línea cierra llave al inicio (ej. "} SINO {"), primero cierra el nivel anterior
+                if (k > idxApertura && l[0].Token == "ce10")
+                {
+                    nivel--;
+                    if (nivel == 0) return k;
+                }
+                if (l.Any(t => t.Token == "ce09")) nivel++;
+                if (k > idxApertura && l[0].Token != "ce10" && l.Any(t => t.Token == "ce10"))
+                {
+                    nivel--;
+                    if (nivel == 0) return k;
+                }
+            }
+            return -1;
+        }
+
+        private static int BuscarSiguienteLineaNoVacia(List<List<TokenFuente>> lineas, int desde)
+        {
+            for (int k = desde; k < lineas.Count; k++)
+                if (lineas[k].Count > 0) return k;
+            return -1;
+        }
+
+        private static bool EsTipoDatoFuente(string tok) =>
+            tok == "PR3" || tok == "PR4" || tok == "PR04" || tok == "PR5" || tok == "PR05" || tok == "PR15" || tok == "PR18" || tok == "PR19";
+
+        private List<List<TokenFuente>> ExtraerInvariantesFuente(
+            List<List<TokenFuente>> lineas, int idxCiclo,
+            Dictionary<string, TokenFuente> constantes, HashSet<string> modificadasEnCiclo)
         {
             var extraidas = new List<List<TokenFuente>>();
             var varsCambiantes = new HashSet<string>(lineas[idxCiclo].Where(t => t.Token.StartsWith("IDENT")).Select(t => t.Lexema));
@@ -1436,7 +1661,8 @@ namespace ArchivoDeTokens
 
                 if (tieneOp && !tieneCall && !usaCambiante && !varsCambiantes.Contains(dest))
                 {
-                    var derOpt = SimplificarExpresionFuente(der);
+                    var derProp = PropagarEnListaFuente(der, constantes, new Dictionary<string, TokenFuente>(), modificadasEnCiclo);
+                    var derOpt = SimplificarExpresionFuente(derProp);
                     extraidas.Add(l.Take(eq + 1).Concat(derOpt).Append(new TokenFuente { Token = "FDL", Lexema = "~" }).ToList());
                     lineas[k].Clear();
                 }
@@ -1447,27 +1673,81 @@ namespace ArchivoDeTokens
         private List<TokenFuente> SimplificarExpresionFuente(List<TokenFuente> expr)
         {
             var lista = expr.ToList();
-            for (int p = 0; p < 8; p++)
+            for (int p = 0; p < 12; p++)
             {
                 bool cambio = false;
-                foreach (int niv in new[] { 3, 2, 1 })
+
+                // Nivel 5 (Unario): NAH sobre constante LEG/MENT o doble negación NAH NAH
+                for (int i = 0; i < lista.Count - 1; i++)
+                {
+                    if (lista[i].Token == "OL2" || lista[i].Token == "PR22")
+                    {
+                        if (lista[i + 1].Token == "OL2" || lista[i + 1].Token == "PR22")
+                        {
+                            lista.RemoveRange(i, 2);
+                            cambio = true; break;
+                        }
+                        if (lista[i + 1].Lexema == "LEG" || lista[i + 1].Lexema == "MENT")
+                        {
+                            bool eraLeg = lista[i + 1].Lexema == "LEG";
+                            lista.RemoveRange(i, 2);
+                            lista.Insert(i, new TokenFuente { Token = eraLeg ? "PR17" : "PR16", Lexema = eraLeg ? "MENT" : "LEG" });
+                            cambio = true; break;
+                        }
+                    }
+                }
+                if (cambio) continue;
+
+                // Niveles binarios de mayor a menor precedencia:
+                // 4: ALA | 3: *, / | 2: +, - | 1: >, >=, <, <=, ==, >< | 0: TMB, OLO
+                foreach (int niv in new[] { 4, 3, 2, 1, 0 })
                 {
                     for (int i = 1; i < lista.Count - 1; i++)
                     {
                         var op = lista[i];
-                        int prec = (op.Token == "OA5" || op.Token == "PR6") ? 3 : (op.Token == "OA3" || op.Token == "OA4") ? 2 : (op.Token == "OA1" || op.Token == "OA2") ? 1 : 0;
+                        int prec = PrecedenciaOperadorFuente(op.Token);
                         if (prec != niv) continue;
 
                         var izq = lista[i - 1]; var der = lista[i + 1];
-                        if (izq.Token == "ce07" || izq.Token == "ce08" || der.Token == "ce07" || der.Token == "ce08") continue;
-                        if (i + 2 < lista.Count && lista[i + 2].Token == "ce07") continue;
+                        if (EsDelimitadorFuente(izq.Token) || EsDelimitadorFuente(der.Token)) continue;
 
+                        // Identidades lógicas de elemento neutro (válidas incluso antes de una comparación como LEG TMB @i > 2)
+                        if (prec == 0 && (op.Token == "OL1" || op.Token == "PR20"))
+                        {
+                            if (izq.Lexema == "LEG" && (i - 2 < 0 || PrecedenciaOperadorFuente(lista[i - 2].Token) <= 0))
+                            {
+                                lista.RemoveRange(i - 1, 2); cambio = true; break;
+                            }
+                            if (der.Lexema == "LEG" && (i + 2 >= lista.Count || PrecedenciaOperadorFuente(lista[i + 2].Token) <= 0))
+                            {
+                                lista.RemoveRange(i, 2); cambio = true; break;
+                            }
+                        }
+                        if (prec == 0 && (op.Token == "OL3" || op.Token == "PR21"))
+                        {
+                            if (izq.Lexema == "MENT" && (i - 2 < 0 || PrecedenciaOperadorFuente(lista[i - 2].Token) <= 0))
+                            {
+                                lista.RemoveRange(i - 1, 2); cambio = true; break;
+                            }
+                            if (der.Lexema == "MENT" && (i + 2 >= lista.Count || PrecedenciaOperadorFuente(lista[i + 2].Token) <= 0))
+                            {
+                                lista.RemoveRange(i, 2); cambio = true; break;
+                            }
+                        }
+
+                        if (i + 2 < lista.Count && lista[i + 2].Token == "ce07") continue;
+                        // No reducir si un operador vecino tiene mayor precedencia
+                        if (i - 2 >= 0 && PrecedenciaOperadorFuente(lista[i - 2].Token) > prec) continue;
+                        if (i + 2 < lista.Count && PrecedenciaOperadorFuente(lista[i + 2].Token) > prec) continue;
+
+                        // 1) Plegamiento de constantes (aritméticas, cadenas, relacionales y lógicas)
                         if (EsConstante(izq.Lexema) && EsConstante(der.Lexema) && EvaluarConstante(izq.Lexema, der.Lexema, op.Lexema, out string vp, out string tp, out _))
                         {
                             lista.RemoveRange(i - 1, 3);
                             lista.Insert(i - 1, new TokenFuente { Token = tp, Lexema = vp });
                             cambio = true; break;
                         }
+                        // 2) Identidades aritméticas neutras
                         if (((op.Token == "OA1" || op.Token == "OA2") && EsNumero(der.Lexema, 0)) || ((op.Token == "OA3" || op.Token == "OA4" || op.Token == "OA5") && EsNumero(der.Lexema, 1)))
                         {
                             lista.RemoveRange(i, 2); cambio = true; break;
@@ -1480,6 +1760,7 @@ namespace ArchivoDeTokens
                         {
                             lista.RemoveRange(i - 1, 3); lista.Insert(i - 1, new TokenFuente { Token = "CNU", Lexema = "0" }); cambio = true; break;
                         }
+                        // 3) Reducción de fuerza segura (* 2 -> +   |   ALA 2 -> *)
                         if (op.Token == "OA3" && EsNumero(der.Lexema, 2) && izq.Token.StartsWith("IDENT") && lista.Count == 3)
                         {
                             lista[i] = new TokenFuente { Token = "OA1", Lexema = "+" };
@@ -1492,6 +1773,29 @@ namespace ArchivoDeTokens
                             lista[i + 1] = new TokenFuente { Token = izq.Token, Lexema = izq.Lexema };
                             cambio = true; break;
                         }
+                        // 4) Identidades lógicas con TMB (AND) y OLO (OR)
+                        if (op.Token == "OL1" || op.Token == "PR20")
+                        {
+                            if (izq.Lexema == "LEG") { lista.RemoveRange(i - 1, 2); cambio = true; break; }
+                            if (der.Lexema == "LEG") { lista.RemoveRange(i, 2); cambio = true; break; }
+                            if (izq.Lexema == "MENT" || der.Lexema == "MENT")
+                            {
+                                lista.RemoveRange(i - 1, 3);
+                                lista.Insert(i - 1, new TokenFuente { Token = "PR17", Lexema = "MENT" });
+                                cambio = true; break;
+                            }
+                        }
+                        if (op.Token == "OL3" || op.Token == "PR21")
+                        {
+                            if (izq.Lexema == "MENT") { lista.RemoveRange(i - 1, 2); cambio = true; break; }
+                            if (der.Lexema == "MENT") { lista.RemoveRange(i, 2); cambio = true; break; }
+                            if (izq.Lexema == "LEG" || der.Lexema == "LEG")
+                            {
+                                lista.RemoveRange(i - 1, 3);
+                                lista.Insert(i - 1, new TokenFuente { Token = "PR16", Lexema = "LEG" });
+                                cambio = true; break;
+                            }
+                        }
                     }
                     if (cambio) break;
                 }
@@ -1499,6 +1803,19 @@ namespace ArchivoDeTokens
             }
             return lista;
         }
+
+        private static int PrecedenciaOperadorFuente(string tok)
+        {
+            if (tok == "OA5" || tok == "PR6") return 4;
+            if (tok == "OA3" || tok == "OA4") return 3;
+            if (tok == "OA1" || tok == "OA2") return 2;
+            if (tok == "OR1" || tok == "OR2" || tok == "OR3" || tok == "OR4" || tok == "OR5" || tok == "OR6") return 1;
+            if (tok == "OL1" || tok == "PR20" || tok == "OL3" || tok == "PR21") return 0;
+            return -1;
+        }
+
+        private static bool EsDelimitadorFuente(string tok) =>
+            tok == "ce07" || tok == "ce08" || tok == "ce12" || tok == "ce18" || tok == "ce09" || tok == "ce10";
 
         // =====================================================================
         // 3. FUNCIONES AUXILIARES COMPACTAS Y CLARAS
@@ -1573,7 +1890,7 @@ namespace ArchivoDeTokens
 
         private static bool EsOperadorPlegable(string op) =>
             op == "+" || op == "-" || op == "*" || op == "/" || op == "^" || op == "ALA" ||
-            op == ">" || op == ">=" || op == "<" || op == "<=" || op == "==" || op == "><" || op == "TBM" || op == "OLO";
+            op == ">" || op == ">=" || op == "<" || op == "<=" || op == "==" || op == "><" || op == "TMB" || op == "OLO";
 
         private static bool EsOperadorAritmetico(string op) =>
             op == "+" || op == "-" || op == "*" || op == "/" || op == "^" || op == "ALA";
@@ -1604,7 +1921,7 @@ namespace ArchivoDeTokens
             if ((s1 == "LEG" || s1 == "MENT") && (s2 == "LEG" || s2 == "MENT"))
             {
                 bool b1 = s1 == "LEG", b2 = s2 == "LEG";
-                bool? rb = op == "TBM" ? b1 && b2 : op == "OLO" ? b1 || b2 : op == "==" ? b1 == b2 : op == "><" ? b1 != b2 : (bool?)null;
+                bool? rb = op == "TMB" ? b1 && b2 : op == "OLO" ? b1 || b2 : op == "==" ? b1 == b2 : op == "><" ? b1 != b2 : (bool?)null;
                 if (rb.HasValue) { res = rb.Value ? "LEG" : "MENT"; tok = rb.Value ? "PR16" : "PR17"; return true; }
             }
             if (double.TryParse(s1, NumberStyles.Any, CultureInfo.InvariantCulture, out double d1) &&
@@ -1668,7 +1985,7 @@ namespace ArchivoDeTokens
         private static string MnemonicoAOperador(string m) =>
             m == "ADI" ? "+" : m == "SBI" ? "-" : m == "MPI" ? "*" : m == "DVI" ? "/" : m == "EXP" ? "^" :
             m == "GRT" ? ">" : m == "GEQ" ? ">=" : m == "LES" ? "<" : m == "LEQ" ? "<=" : m == "NEQ" ? "><" : m == "EQU" ? "==" :
-            m == "AND" ? "TBM" : m == "IOR" ? "OLO" : null;
+            m == "AND" ? "TMB" : m == "IOR" ? "OLO" : null;
 
         private string LexemaFuente(Form1.TokenSintactico t)
         {
@@ -1679,7 +1996,7 @@ namespace ArchivoDeTokens
             if (tok == "FDL") return "~";
             if (tok == "OR1") return ">"; if (tok == "OR2") return ">="; if (tok == "OR3") return "<";
             if (tok == "OR4") return "<="; if (tok == "OR5") return "><"; if (tok == "OR6") return "==";
-            if (tok == "OL1" || tok == "PR20") return "TBM";
+            if (tok == "OL1" || tok == "PR20") return "TMB";
             if (tok == "OL2" || tok == "PR22") return "NAH";
             if (tok == "OL3" || tok == "PR21") return "OLO";
             if (tok == "OA5" || tok == "PR6") return "ALA";

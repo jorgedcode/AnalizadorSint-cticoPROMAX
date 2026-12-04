@@ -41,6 +41,7 @@
             this.ErrorSintáctico = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.btnCodigoIntermedio = new System.Windows.Forms.Button();
             this.btnOptimizacion = new System.Windows.Forms.Button();
+            this.btnCodigoObjeto = new System.Windows.Forms.Button();
             this.btnAnalizadorSintactico = new System.Windows.Forms.Button();
             this.DgvSimbolos = new System.Windows.Forms.DataGridView();
             this.numero = new System.Windows.Forms.DataGridViewTextBoxColumn();
@@ -184,6 +185,64 @@
             this.colFlujoOut = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.lblGrafoCFG = new System.Windows.Forms.Label();
             this.rtxtGrafoCFG = new System.Windows.Forms.RichTextBox();
+            this.tabPageCodigoObjeto = new System.Windows.Forms.TabPage();
+            this.lblArqObjeto = new System.Windows.Forms.Label();
+            this.btnGenerarObjeto = new System.Windows.Forms.Button();
+            this.btnExportarAsm = new System.Windows.Forms.Button();
+            this.lblDescriptorReg = new System.Windows.Forms.Label();
+            this.dgvDescriptorRegistros = new System.Windows.Forms.DataGridView();
+            this.colRegNombre = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colRegTamano = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colRegRol = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colRegContenido = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colRegEstado = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colRegUsos = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.lblBitacoraReg = new System.Windows.Forms.Label();
+            this.dgvBitacoraRegistros = new System.Windows.Forms.DataGridView();
+            this.colBitPaso = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colBitOrigen = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colBitRegistro = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colBitContenido = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colBitAccion = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colBitExplicacion = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.lblEnsambladorX64 = new System.Windows.Forms.Label();
+            this.rtxtEnsambladorX64 = new System.Windows.Forms.RichTextBox();
+            this.lblResumenObjeto = new System.Windows.Forms.Label();
+            this.rtxtResumenObjeto = new System.Windows.Forms.RichTextBox();
+            this.tabPageMaquinaMemoria = new System.Windows.Forms.TabPage();
+            this.lblInfoEjecutableX64 = new System.Windows.Forms.Label();
+            this.btnEjecutarExeX64 = new System.Windows.Forms.Button();
+            this.btnAbrirConsolaExeX64 = new System.Windows.Forms.Button();
+            this.btnGuardarExeX64 = new System.Windows.Forms.Button();
+            this.lblLenguajeMaquinaX64 = new System.Windows.Forms.Label();
+            this.dgvLenguajeMaquina = new System.Windows.Forms.DataGridView();
+            this.colMaqNum = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colMaqDir = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colMaqEtiq = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colMaqAsm = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colMaqHex = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colMaqBin = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colMaqTam = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.lblConsolaSalidaX64 = new System.Windows.Forms.Label();
+            this.rtxtConsolaSalidaX64 = new System.Windows.Forms.RichTextBox();
+            this.lblSegmentosMemoriaX64 = new System.Windows.Forms.Label();
+            this.dgvSegmentosMemoria = new System.Windows.Forms.DataGridView();
+            this.colSegNombre = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colSegInicio = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colSegUsado = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colSegPermisos = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colSegProposito = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.lblAsignacionesMemoriaX64 = new System.Windows.Forms.Label();
+            this.dgvAsignacionesMemoria = new System.Windows.Forms.DataGridView();
+            this.colMemSimbolo = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colMemTipo = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colMemAmbito = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colMemSegmento = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colMemUbicacion = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colMemDir = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colMemTam = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.lblMapaMemoriaX64 = new System.Windows.Forms.Label();
+            this.rtxtResumenMemoriaX64 = new System.Windows.Forms.RichTextBox();
             this.tabControlPrincipal.SuspendLayout();
             this.tabPageAnalizador.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dtgErrsSint)).BeginInit();
@@ -207,6 +266,13 @@
             ((System.ComponentModel.ISupportInitialize)(this.dgvCostosEjecucion)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.dgvCriteriosMejora)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.dgvFlujoDatos)).BeginInit();
+            this.tabPageCodigoObjeto.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.dgvDescriptorRegistros)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.dgvBitacoraRegistros)).BeginInit();
+            this.tabPageMaquinaMemoria.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.dgvLenguajeMaquina)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.dgvSegmentosMemoria)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.dgvAsignacionesMemoria)).BeginInit();
             this.SuspendLayout();
             // 
             // tabControlPrincipal
@@ -218,6 +284,8 @@
             this.tabControlPrincipal.Controls.Add(this.tabPageEsquemaCodigoP);
             this.tabControlPrincipal.Controls.Add(this.tabPageOptimizacion);
             this.tabControlPrincipal.Controls.Add(this.tabPageCostosFlujo);
+            this.tabControlPrincipal.Controls.Add(this.tabPageCodigoObjeto);
+            this.tabControlPrincipal.Controls.Add(this.tabPageMaquinaMemoria);
             this.tabControlPrincipal.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tabControlPrincipal.Location = new System.Drawing.Point(0, 0);
             this.tabControlPrincipal.Name = "tabControlPrincipal";
@@ -236,6 +304,7 @@
             this.tabPageAnalizador.Controls.Add(this.dtgErrsSint);
             this.tabPageAnalizador.Controls.Add(this.btnCodigoIntermedio);
             this.tabPageAnalizador.Controls.Add(this.btnOptimizacion);
+            this.tabPageAnalizador.Controls.Add(this.btnCodigoObjeto);
             this.tabPageAnalizador.Controls.Add(this.btnAnalizadorSintactico);
             this.tabPageAnalizador.Controls.Add(this.DgvSimbolos);
             this.tabPageAnalizador.Controls.Add(this.label4);
@@ -368,6 +437,18 @@
             this.btnOptimizacion.Text = "Optimización y Costos";
             this.btnOptimizacion.UseVisualStyleBackColor = true;
             this.btnOptimizacion.Click += new System.EventHandler(this.btnOptimizacion_Click);
+            // 
+            // btnCodigoObjeto
+            // 
+            this.btnCodigoObjeto.Location = new System.Drawing.Point(1855, 555);
+            this.btnCodigoObjeto.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.btnCodigoObjeto.Name = "btnCodigoObjeto";
+            this.btnCodigoObjeto.Size = new System.Drawing.Size(135, 85);
+            this.btnCodigoObjeto.TabIndex = 30;
+            this.btnCodigoObjeto.TabStop = false;
+            this.btnCodigoObjeto.Text = "Código Objeto (x64)";
+            this.btnCodigoObjeto.UseVisualStyleBackColor = true;
+            this.btnCodigoObjeto.Click += new System.EventHandler(this.btnCodigoObjeto_Click);
             // 
             // btnAnalizadorSintactico
             // 
@@ -1236,7 +1317,7 @@
             this.lblFiltroOptimizacion.AutoSize = true;
             this.lblFiltroOptimizacion.Location = new System.Drawing.Point(27, 22);
             this.lblFiltroOptimizacion.Name = "lblFiltroOptimizacion";
-            this.lblFiltroOptimizacion.Size = new System.Drawing.Size(208, 20);
+            this.lblFiltroOptimizacion.Size = new System.Drawing.Size(204, 20);
             this.lblFiltroOptimizacion.TabIndex = 0;
             this.lblFiltroOptimizacion.Text = "Filtrar Tipo de Optimización:";
             // 
@@ -1265,6 +1346,7 @@
             this.btnEjecutarOptimizacion.TabIndex = 2;
             this.btnEjecutarOptimizacion.Text = "Ejecutar Optimización";
             this.btnEjecutarOptimizacion.UseVisualStyleBackColor = true;
+            this.btnEjecutarOptimizacion.Visible = false;
             this.btnEjecutarOptimizacion.Click += new System.EventHandler(this.btnOptimizacion_Click);
             // 
             // btnCargarCodigoOpt
@@ -1292,7 +1374,7 @@
             this.lblLogOptimizaciones.AutoSize = true;
             this.lblLogOptimizaciones.Location = new System.Drawing.Point(27, 60);
             this.lblLogOptimizaciones.Name = "lblLogOptimizaciones";
-            this.lblLogOptimizaciones.Size = new System.Drawing.Size(440, 20);
+            this.lblLogOptimizaciones.Size = new System.Drawing.Size(489, 20);
             this.lblLogOptimizaciones.TabIndex = 5;
             this.lblLogOptimizaciones.Text = "Bitácora de Optimizaciones Aplicadas (Local, Ciclos, Global y Mirilla):";
             // 
@@ -1351,7 +1433,6 @@
             // 
             // colOptAntes
             // 
-            this.colOptAntes.FillWeight = 100F;
             this.colOptAntes.HeaderText = "Antes";
             this.colOptAntes.MinimumWidth = 8;
             this.colOptAntes.Name = "colOptAntes";
@@ -1359,7 +1440,6 @@
             // 
             // colOptDespues
             // 
-            this.colOptDespues.FillWeight = 100F;
             this.colOptDespues.HeaderText = "Después";
             this.colOptDespues.MinimumWidth = 8;
             this.colOptDespues.Name = "colOptDespues";
@@ -1378,7 +1458,7 @@
             this.lblCodigoFuenteOpt.AutoSize = true;
             this.lblCodigoFuenteOpt.Location = new System.Drawing.Point(1190, 60);
             this.lblCodigoFuenteOpt.Name = "lblCodigoFuenteOpt";
-            this.lblCodigoFuenteOpt.Size = new System.Drawing.Size(340, 20);
+            this.lblCodigoFuenteOpt.Size = new System.Drawing.Size(338, 20);
             this.lblCodigoFuenteOpt.TabIndex = 7;
             this.lblCodigoFuenteOpt.Text = "Código Fuente Optimizado (Gramática Válida):";
             // 
@@ -1398,7 +1478,7 @@
             this.lblCodigoPOpt.AutoSize = true;
             this.lblCodigoPOpt.Location = new System.Drawing.Point(1592, 60);
             this.lblCodigoPOpt.Name = "lblCodigoPOpt";
-            this.lblCodigoPOpt.Size = new System.Drawing.Size(250, 20);
+            this.lblCodigoPOpt.Size = new System.Drawing.Size(214, 20);
             this.lblCodigoPOpt.TabIndex = 9;
             this.lblCodigoPOpt.Text = "Código P Optimizado (Mirilla):";
             // 
@@ -1418,7 +1498,7 @@
             this.lblCuadruplosOpt.AutoSize = true;
             this.lblCuadruplosOpt.Location = new System.Drawing.Point(27, 582);
             this.lblCuadruplosOpt.Name = "lblCuadruplosOpt";
-            this.lblCuadruplosOpt.Size = new System.Drawing.Size(200, 20);
+            this.lblCuadruplosOpt.Size = new System.Drawing.Size(186, 20);
             this.lblCuadruplosOpt.TabIndex = 11;
             this.lblCuadruplosOpt.Text = "Cuádruplos Optimizados:";
             // 
@@ -1504,7 +1584,7 @@
             this.lblTriplosOpt.AutoSize = true;
             this.lblTriplosOpt.Location = new System.Drawing.Point(1012, 582);
             this.lblTriplosOpt.Name = "lblTriplosOpt";
-            this.lblTriplosOpt.Size = new System.Drawing.Size(180, 20);
+            this.lblTriplosOpt.Size = new System.Drawing.Size(151, 20);
             this.lblTriplosOpt.TabIndex = 13;
             this.lblTriplosOpt.Text = "Triplos Optimizados:";
             // 
@@ -1599,7 +1679,7 @@
             this.lblCostosEjecucion.AutoSize = true;
             this.lblCostosEjecucion.Location = new System.Drawing.Point(27, 16);
             this.lblCostosEjecucion.Name = "lblCostosEjecucion";
-            this.lblCostosEjecucion.Size = new System.Drawing.Size(550, 20);
+            this.lblCostosEjecucion.Size = new System.Drawing.Size(553, 20);
             this.lblCostosEjecucion.TabIndex = 0;
             this.lblCostosEjecucion.Text = "Costos de Ejecución (Memoria, Registros, Pilas y Ciclos - Antes vs. Después):";
             // 
@@ -1676,7 +1756,7 @@
             this.lblCriteriosMejora.AutoSize = true;
             this.lblCriteriosMejora.Location = new System.Drawing.Point(1100, 16);
             this.lblCriteriosMejora.Name = "lblCriteriosMejora";
-            this.lblCriteriosMejora.Size = new System.Drawing.Size(420, 20);
+            this.lblCriteriosMejora.Size = new System.Drawing.Size(405, 20);
             this.lblCriteriosMejora.TabIndex = 2;
             this.lblCriteriosMejora.Text = "Criterios para Mejorar el Código y Prevención de Errores:";
             // 
@@ -1728,7 +1808,8 @@
             this.lblTablaFlujoDatos.Name = "lblTablaFlujoDatos";
             this.lblTablaFlujoDatos.Size = new System.Drawing.Size(680, 20);
             this.lblTablaFlujoDatos.TabIndex = 4;
-            this.lblTablaFlujoDatos.Text = "Herramientas para el Análisis del Flujo de Datos (Bloques Básicos, CFG, DEF, USE, IN y OUT):";
+            this.lblTablaFlujoDatos.Text = "Herramientas para el Análisis del Flujo de Datos (Bloques Básicos, CFG, DEF, USE," +
+    " IN y OUT):";
             // 
             // dgvFlujoDatos
             // 
@@ -1821,7 +1902,7 @@
             this.lblGrafoCFG.AutoSize = true;
             this.lblGrafoCFG.Location = new System.Drawing.Point(1190, 472);
             this.lblGrafoCFG.Name = "lblGrafoCFG";
-            this.lblGrafoCFG.Size = new System.Drawing.Size(440, 20);
+            this.lblGrafoCFG.Size = new System.Drawing.Size(434, 20);
             this.lblGrafoCFG.TabIndex = 6;
             this.lblGrafoCFG.Text = "Grafo de Flujo de Control (CFG) y Ecuaciones de Punto Fijo:";
             // 
@@ -1836,6 +1917,597 @@
             this.rtxtGrafoCFG.Text = "";
             this.rtxtGrafoCFG.WordWrap = false;
             // 
+            // tabPageCodigoObjeto
+            // 
+            this.tabPageCodigoObjeto.Controls.Add(this.lblArqObjeto);
+            this.tabPageCodigoObjeto.Controls.Add(this.btnGenerarObjeto);
+            this.tabPageCodigoObjeto.Controls.Add(this.btnExportarAsm);
+            this.tabPageCodigoObjeto.Controls.Add(this.lblDescriptorReg);
+            this.tabPageCodigoObjeto.Controls.Add(this.dgvDescriptorRegistros);
+            this.tabPageCodigoObjeto.Controls.Add(this.lblBitacoraReg);
+            this.tabPageCodigoObjeto.Controls.Add(this.dgvBitacoraRegistros);
+            this.tabPageCodigoObjeto.Controls.Add(this.lblEnsambladorX64);
+            this.tabPageCodigoObjeto.Controls.Add(this.rtxtEnsambladorX64);
+            this.tabPageCodigoObjeto.Controls.Add(this.lblResumenObjeto);
+            this.tabPageCodigoObjeto.Controls.Add(this.rtxtResumenObjeto);
+            this.tabPageCodigoObjeto.Location = new System.Drawing.Point(4, 29);
+            this.tabPageCodigoObjeto.Name = "tabPageCodigoObjeto";
+            this.tabPageCodigoObjeto.Padding = new System.Windows.Forms.Padding(3);
+            this.tabPageCodigoObjeto.Size = new System.Drawing.Size(2011, 1207);
+            this.tabPageCodigoObjeto.TabIndex = 7;
+            this.tabPageCodigoObjeto.Text = "8. Código Objeto (x64)";
+            this.tabPageCodigoObjeto.UseVisualStyleBackColor = true;
+            // 
+            // lblArqObjeto
+            // 
+            this.lblArqObjeto.AutoSize = true;
+            this.lblArqObjeto.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblArqObjeto.Location = new System.Drawing.Point(27, 20);
+            this.lblArqObjeto.Name = "lblArqObjeto";
+            this.lblArqObjeto.Size = new System.Drawing.Size(570, 20);
+            this.lblArqObjeto.TabIndex = 0;
+            this.lblArqObjeto.Text = "Arquitectura destino: x86-64 (Windows 11 - 64 bits | ABI Microsoft x64)";
+            // 
+            // btnGenerarObjeto
+            // 
+            this.btnGenerarObjeto.Location = new System.Drawing.Point(1480, 12);
+            this.btnGenerarObjeto.Name = "btnGenerarObjeto";
+            this.btnGenerarObjeto.Size = new System.Drawing.Size(230, 34);
+            this.btnGenerarObjeto.TabIndex = 1;
+            this.btnGenerarObjeto.Text = "Generar Código Objeto (x64)";
+            this.btnGenerarObjeto.UseVisualStyleBackColor = true;
+            this.btnGenerarObjeto.Click += new System.EventHandler(this.btnCodigoObjeto_Click);
+            // 
+            // btnExportarAsm
+            // 
+            this.btnExportarAsm.Location = new System.Drawing.Point(1725, 12);
+            this.btnExportarAsm.Name = "btnExportarAsm";
+            this.btnExportarAsm.Size = new System.Drawing.Size(250, 34);
+            this.btnExportarAsm.TabIndex = 2;
+            this.btnExportarAsm.Text = "Exportar Ensamblador (.ASM)";
+            this.btnExportarAsm.UseVisualStyleBackColor = true;
+            this.btnExportarAsm.Click += new System.EventHandler(this.btnExportarAsm_Click);
+            // 
+            // lblDescriptorReg
+            // 
+            this.lblDescriptorReg.AutoSize = true;
+            this.lblDescriptorReg.Location = new System.Drawing.Point(27, 58);
+            this.lblDescriptorReg.Name = "lblDescriptorReg";
+            this.lblDescriptorReg.Size = new System.Drawing.Size(440, 20);
+            this.lblDescriptorReg.TabIndex = 3;
+            this.lblDescriptorReg.Text = "Registros x86-64 (Descriptor de Registros de la CPU de 64 bits):";
+            // 
+            // dgvDescriptorRegistros
+            // 
+            this.dgvDescriptorRegistros.AllowUserToAddRows = false;
+            this.dgvDescriptorRegistros.AllowUserToDeleteRows = false;
+            this.dgvDescriptorRegistros.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            this.dgvDescriptorRegistros.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            this.dgvDescriptorRegistros.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
+            this.colRegNombre,
+            this.colRegTamano,
+            this.colRegRol,
+            this.colRegContenido,
+            this.colRegEstado,
+            this.colRegUsos});
+            this.dgvDescriptorRegistros.Location = new System.Drawing.Point(27, 84);
+            this.dgvDescriptorRegistros.Name = "dgvDescriptorRegistros";
+            this.dgvDescriptorRegistros.ReadOnly = true;
+            this.dgvDescriptorRegistros.RowHeadersWidth = 51;
+            this.dgvDescriptorRegistros.Size = new System.Drawing.Size(960, 445);
+            this.dgvDescriptorRegistros.TabIndex = 4;
+            // 
+            // colRegNombre
+            // 
+            this.colRegNombre.FillWeight = 45F;
+            this.colRegNombre.HeaderText = "Registro";
+            this.colRegNombre.MinimumWidth = 8;
+            this.colRegNombre.Name = "colRegNombre";
+            this.colRegNombre.ReadOnly = true;
+            // 
+            // colRegTamano
+            // 
+            this.colRegTamano.FillWeight = 55F;
+            this.colRegTamano.HeaderText = "Tamaño";
+            this.colRegTamano.MinimumWidth = 8;
+            this.colRegTamano.Name = "colRegTamano";
+            this.colRegTamano.ReadOnly = true;
+            // 
+            // colRegRol
+            // 
+            this.colRegRol.FillWeight = 160F;
+            this.colRegRol.HeaderText = "Rol en Windows x64";
+            this.colRegRol.MinimumWidth = 8;
+            this.colRegRol.Name = "colRegRol";
+            this.colRegRol.ReadOnly = true;
+            // 
+            // colRegContenido
+            // 
+            this.colRegContenido.FillWeight = 70F;
+            this.colRegContenido.HeaderText = "Contenido";
+            this.colRegContenido.MinimumWidth = 8;
+            this.colRegContenido.Name = "colRegContenido";
+            this.colRegContenido.ReadOnly = true;
+            // 
+            // colRegEstado
+            // 
+            this.colRegEstado.FillWeight = 65F;
+            this.colRegEstado.HeaderText = "Estado";
+            this.colRegEstado.MinimumWidth = 8;
+            this.colRegEstado.Name = "colRegEstado";
+            this.colRegEstado.ReadOnly = true;
+            // 
+            // colRegUsos
+            // 
+            this.colRegUsos.FillWeight = 35F;
+            this.colRegUsos.HeaderText = "Usos";
+            this.colRegUsos.MinimumWidth = 8;
+            this.colRegUsos.Name = "colRegUsos";
+            this.colRegUsos.ReadOnly = true;
+            // 
+            // lblBitacoraReg
+            // 
+            this.lblBitacoraReg.AutoSize = true;
+            this.lblBitacoraReg.Location = new System.Drawing.Point(27, 545);
+            this.lblBitacoraReg.Name = "lblBitacoraReg";
+            this.lblBitacoraReg.Size = new System.Drawing.Size(510, 20);
+            this.lblBitacoraReg.TabIndex = 5;
+            this.lblBitacoraReg.Text = "Bitácora de Asignación de Registros (Reutilización, Asignación y Spill):";
+            // 
+            // dgvBitacoraRegistros
+            // 
+            this.dgvBitacoraRegistros.AllowUserToAddRows = false;
+            this.dgvBitacoraRegistros.AllowUserToDeleteRows = false;
+            this.dgvBitacoraRegistros.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            this.dgvBitacoraRegistros.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            this.dgvBitacoraRegistros.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
+            this.colBitPaso,
+            this.colBitOrigen,
+            this.colBitRegistro,
+            this.colBitContenido,
+            this.colBitAccion,
+            this.colBitExplicacion});
+            this.dgvBitacoraRegistros.Location = new System.Drawing.Point(27, 571);
+            this.dgvBitacoraRegistros.Name = "dgvBitacoraRegistros";
+            this.dgvBitacoraRegistros.ReadOnly = true;
+            this.dgvBitacoraRegistros.RowHeadersWidth = 51;
+            this.dgvBitacoraRegistros.Size = new System.Drawing.Size(960, 600);
+            this.dgvBitacoraRegistros.TabIndex = 6;
+            // 
+            // colBitPaso
+            // 
+            this.colBitPaso.FillWeight = 30F;
+            this.colBitPaso.HeaderText = "Paso";
+            this.colBitPaso.MinimumWidth = 8;
+            this.colBitPaso.Name = "colBitPaso";
+            this.colBitPaso.ReadOnly = true;
+            // 
+            // colBitOrigen
+            // 
+            this.colBitOrigen.FillWeight = 95F;
+            this.colBitOrigen.HeaderText = "Instrucción Origen";
+            this.colBitOrigen.MinimumWidth = 8;
+            this.colBitOrigen.Name = "colBitOrigen";
+            this.colBitOrigen.ReadOnly = true;
+            // 
+            // colBitRegistro
+            // 
+            this.colBitRegistro.FillWeight = 45F;
+            this.colBitRegistro.HeaderText = "Registro";
+            this.colBitRegistro.MinimumWidth = 8;
+            this.colBitRegistro.Name = "colBitRegistro";
+            this.colBitRegistro.ReadOnly = true;
+            // 
+            // colBitContenido
+            // 
+            this.colBitContenido.FillWeight = 55F;
+            this.colBitContenido.HeaderText = "Dato";
+            this.colBitContenido.MinimumWidth = 8;
+            this.colBitContenido.Name = "colBitContenido";
+            this.colBitContenido.ReadOnly = true;
+            // 
+            // colBitAccion
+            // 
+            this.colBitAccion.FillWeight = 75F;
+            this.colBitAccion.HeaderText = "Acción";
+            this.colBitAccion.MinimumWidth = 8;
+            this.colBitAccion.Name = "colBitAccion";
+            this.colBitAccion.ReadOnly = true;
+            // 
+            // colBitExplicacion
+            // 
+            this.colBitExplicacion.FillWeight = 160F;
+            this.colBitExplicacion.HeaderText = "Explicación";
+            this.colBitExplicacion.MinimumWidth = 8;
+            this.colBitExplicacion.Name = "colBitExplicacion";
+            this.colBitExplicacion.ReadOnly = true;
+            // 
+            // lblEnsambladorX64
+            // 
+            this.lblEnsambladorX64.AutoSize = true;
+            this.lblEnsambladorX64.Location = new System.Drawing.Point(1010, 58);
+            this.lblEnsambladorX64.Name = "lblEnsambladorX64";
+            this.lblEnsambladorX64.Size = new System.Drawing.Size(445, 20);
+            this.lblEnsambladorX64.TabIndex = 7;
+            this.lblEnsambladorX64.Text = "Lenguaje Ensamblador Generado (x86-64 Intel / MASM64 Windows 11):";
+            // 
+            // rtxtEnsambladorX64
+            // 
+            this.rtxtEnsambladorX64.Font = new System.Drawing.Font("Consolas", 10F);
+            this.rtxtEnsambladorX64.Location = new System.Drawing.Point(1010, 84);
+            this.rtxtEnsambladorX64.Name = "rtxtEnsambladorX64";
+            this.rtxtEnsambladorX64.ReadOnly = true;
+            this.rtxtEnsambladorX64.Size = new System.Drawing.Size(965, 760);
+            this.rtxtEnsambladorX64.TabIndex = 8;
+            this.rtxtEnsambladorX64.Text = "";
+            this.rtxtEnsambladorX64.WordWrap = false;
+            // 
+            // lblResumenObjeto
+            // 
+            this.lblResumenObjeto.AutoSize = true;
+            this.lblResumenObjeto.Location = new System.Drawing.Point(1010, 860);
+            this.lblResumenObjeto.Name = "lblResumenObjeto";
+            this.lblResumenObjeto.Size = new System.Drawing.Size(420, 20);
+            this.lblResumenObjeto.TabIndex = 9;
+            this.lblResumenObjeto.Text = "Descriptor de Direcciones y Resumen de Asignación de Registros:";
+            // 
+            // rtxtResumenObjeto
+            // 
+            this.rtxtResumenObjeto.Font = new System.Drawing.Font("Consolas", 9.5F);
+            this.rtxtResumenObjeto.Location = new System.Drawing.Point(1010, 886);
+            this.rtxtResumenObjeto.Name = "rtxtResumenObjeto";
+            this.rtxtResumenObjeto.ReadOnly = true;
+            this.rtxtResumenObjeto.Size = new System.Drawing.Size(965, 285);
+            this.rtxtResumenObjeto.TabIndex = 10;
+            this.rtxtResumenObjeto.Text = "";
+            this.rtxtResumenObjeto.WordWrap = false;
+            // 
+            // tabPageMaquinaMemoria
+            // 
+            this.tabPageMaquinaMemoria.Controls.Add(this.lblInfoEjecutableX64);
+            this.tabPageMaquinaMemoria.Controls.Add(this.btnEjecutarExeX64);
+            this.tabPageMaquinaMemoria.Controls.Add(this.btnAbrirConsolaExeX64);
+            this.tabPageMaquinaMemoria.Controls.Add(this.btnGuardarExeX64);
+            this.tabPageMaquinaMemoria.Controls.Add(this.lblLenguajeMaquinaX64);
+            this.tabPageMaquinaMemoria.Controls.Add(this.dgvLenguajeMaquina);
+            this.tabPageMaquinaMemoria.Controls.Add(this.lblConsolaSalidaX64);
+            this.tabPageMaquinaMemoria.Controls.Add(this.rtxtConsolaSalidaX64);
+            this.tabPageMaquinaMemoria.Controls.Add(this.lblSegmentosMemoriaX64);
+            this.tabPageMaquinaMemoria.Controls.Add(this.dgvSegmentosMemoria);
+            this.tabPageMaquinaMemoria.Controls.Add(this.lblAsignacionesMemoriaX64);
+            this.tabPageMaquinaMemoria.Controls.Add(this.dgvAsignacionesMemoria);
+            this.tabPageMaquinaMemoria.Controls.Add(this.lblMapaMemoriaX64);
+            this.tabPageMaquinaMemoria.Controls.Add(this.rtxtResumenMemoriaX64);
+            this.tabPageMaquinaMemoria.Location = new System.Drawing.Point(4, 29);
+            this.tabPageMaquinaMemoria.Name = "tabPageMaquinaMemoria";
+            this.tabPageMaquinaMemoria.Padding = new System.Windows.Forms.Padding(3);
+            this.tabPageMaquinaMemoria.Size = new System.Drawing.Size(2011, 1207);
+            this.tabPageMaquinaMemoria.TabIndex = 8;
+            this.tabPageMaquinaMemoria.Text = "9. Lenguaje Máquina y Memoria x64";
+            this.tabPageMaquinaMemoria.UseVisualStyleBackColor = true;
+            // 
+            // lblInfoEjecutableX64
+            // 
+            this.lblInfoEjecutableX64.AutoSize = true;
+            this.lblInfoEjecutableX64.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblInfoEjecutableX64.Location = new System.Drawing.Point(27, 20);
+            this.lblInfoEjecutableX64.Name = "lblInfoEjecutableX64";
+            this.lblInfoEjecutableX64.Size = new System.Drawing.Size(560, 20);
+            this.lblInfoEjecutableX64.TabIndex = 0;
+            this.lblInfoEjecutableX64.Text = "Ejecutable Nativo: PE32+ x86-64 (Windows 11 - 64 bits | kernel32.dll)";
+            // 
+            // btnEjecutarExeX64
+            // 
+            this.btnEjecutarExeX64.Location = new System.Drawing.Point(1150, 12);
+            this.btnEjecutarExeX64.Name = "btnEjecutarExeX64";
+            this.btnEjecutarExeX64.Size = new System.Drawing.Size(250, 34);
+            this.btnEjecutarExeX64.TabIndex = 1;
+            this.btnEjecutarExeX64.Text = "Ejecutar .EXE (Consola Integrada)";
+            this.btnEjecutarExeX64.UseVisualStyleBackColor = true;
+            this.btnEjecutarExeX64.Click += new System.EventHandler(this.btnEjecutarExeX64_Click);
+            // 
+            // btnAbrirConsolaExeX64
+            // 
+            this.btnAbrirConsolaExeX64.Location = new System.Drawing.Point(1415, 12);
+            this.btnAbrirConsolaExeX64.Name = "btnAbrirConsolaExeX64";
+            this.btnAbrirConsolaExeX64.Size = new System.Drawing.Size(265, 34);
+            this.btnAbrirConsolaExeX64.TabIndex = 2;
+            this.btnAbrirConsolaExeX64.Text = "Abrir .EXE en Consola Windows";
+            this.btnAbrirConsolaExeX64.UseVisualStyleBackColor = true;
+            this.btnAbrirConsolaExeX64.Click += new System.EventHandler(this.btnAbrirConsolaExeX64_Click);
+            // 
+            // btnGuardarExeX64
+            // 
+            this.btnGuardarExeX64.Location = new System.Drawing.Point(1695, 12);
+            this.btnGuardarExeX64.Name = "btnGuardarExeX64";
+            this.btnGuardarExeX64.Size = new System.Drawing.Size(280, 34);
+            this.btnGuardarExeX64.TabIndex = 3;
+            this.btnGuardarExeX64.Text = "Guardar Ejecutable (.EXE 64 bits)";
+            this.btnGuardarExeX64.UseVisualStyleBackColor = true;
+            this.btnGuardarExeX64.Click += new System.EventHandler(this.btnGuardarExeX64_Click);
+            // 
+            // lblLenguajeMaquinaX64
+            // 
+            this.lblLenguajeMaquinaX64.AutoSize = true;
+            this.lblLenguajeMaquinaX64.Location = new System.Drawing.Point(27, 58);
+            this.lblLenguajeMaquinaX64.Name = "lblLenguajeMaquinaX64";
+            this.lblLenguajeMaquinaX64.Size = new System.Drawing.Size(610, 20);
+            this.lblLenguajeMaquinaX64.TabIndex = 4;
+            this.lblLenguajeMaquinaX64.Text = "Lenguaje Máquina x86-64 (Dirección Virtual, Ensamblador, Hexadecimal y Binario):";
+            // 
+            // dgvLenguajeMaquina
+            // 
+            this.dgvLenguajeMaquina.AllowUserToAddRows = false;
+            this.dgvLenguajeMaquina.AllowUserToDeleteRows = false;
+            this.dgvLenguajeMaquina.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            this.dgvLenguajeMaquina.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            this.dgvLenguajeMaquina.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
+            this.colMaqNum,
+            this.colMaqDir,
+            this.colMaqEtiq,
+            this.colMaqAsm,
+            this.colMaqHex,
+            this.colMaqBin,
+            this.colMaqTam});
+            this.dgvLenguajeMaquina.Location = new System.Drawing.Point(27, 84);
+            this.dgvLenguajeMaquina.Name = "dgvLenguajeMaquina";
+            this.dgvLenguajeMaquina.ReadOnly = true;
+            this.dgvLenguajeMaquina.RowHeadersWidth = 51;
+            this.dgvLenguajeMaquina.Size = new System.Drawing.Size(1040, 660);
+            this.dgvLenguajeMaquina.TabIndex = 5;
+            // 
+            // colMaqNum
+            // 
+            this.colMaqNum.FillWeight = 25F;
+            this.colMaqNum.HeaderText = "#";
+            this.colMaqNum.MinimumWidth = 8;
+            this.colMaqNum.Name = "colMaqNum";
+            this.colMaqNum.ReadOnly = true;
+            // 
+            // colMaqDir
+            // 
+            this.colMaqDir.FillWeight = 85F;
+            this.colMaqDir.HeaderText = "Dirección Virtual";
+            this.colMaqDir.MinimumWidth = 8;
+            this.colMaqDir.Name = "colMaqDir";
+            this.colMaqDir.ReadOnly = true;
+            // 
+            // colMaqEtiq
+            // 
+            this.colMaqEtiq.FillWeight = 65F;
+            this.colMaqEtiq.HeaderText = "Etiqueta";
+            this.colMaqEtiq.MinimumWidth = 8;
+            this.colMaqEtiq.Name = "colMaqEtiq";
+            this.colMaqEtiq.ReadOnly = true;
+            // 
+            // colMaqAsm
+            // 
+            this.colMaqAsm.FillWeight = 135F;
+            this.colMaqAsm.HeaderText = "Ensamblador x86-64";
+            this.colMaqAsm.MinimumWidth = 8;
+            this.colMaqAsm.Name = "colMaqAsm";
+            this.colMaqAsm.ReadOnly = true;
+            // 
+            // colMaqHex
+            // 
+            this.colMaqHex.FillWeight = 115F;
+            this.colMaqHex.HeaderText = "Hexadecimal";
+            this.colMaqHex.MinimumWidth = 8;
+            this.colMaqHex.Name = "colMaqHex";
+            this.colMaqHex.ReadOnly = true;
+            // 
+            // colMaqBin
+            // 
+            this.colMaqBin.FillWeight = 170F;
+            this.colMaqBin.HeaderText = "Binario";
+            this.colMaqBin.MinimumWidth = 8;
+            this.colMaqBin.Name = "colMaqBin";
+            this.colMaqBin.ReadOnly = true;
+            // 
+            // colMaqTam
+            // 
+            this.colMaqTam.FillWeight = 30F;
+            this.colMaqTam.HeaderText = "Bytes";
+            this.colMaqTam.MinimumWidth = 8;
+            this.colMaqTam.Name = "colMaqTam";
+            this.colMaqTam.ReadOnly = true;
+            // 
+            // lblConsolaSalidaX64
+            // 
+            this.lblConsolaSalidaX64.AutoSize = true;
+            this.lblConsolaSalidaX64.Location = new System.Drawing.Point(27, 760);
+            this.lblConsolaSalidaX64.Name = "lblConsolaSalidaX64";
+            this.lblConsolaSalidaX64.Size = new System.Drawing.Size(560, 20);
+            this.lblConsolaSalidaX64.TabIndex = 6;
+            this.lblConsolaSalidaX64.Text = "Consola de Ejecución Real (Salida del Proceso Nativo .EXE de Windows 11 x64):";
+            // 
+            // rtxtConsolaSalidaX64
+            // 
+            this.rtxtConsolaSalidaX64.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(24)))), ((int)(((byte)(30)))));
+            this.rtxtConsolaSalidaX64.Font = new System.Drawing.Font("Consolas", 10.5F);
+            this.rtxtConsolaSalidaX64.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(144)))), ((int)(((byte)(238)))), ((int)(((byte)(144)))));
+            this.rtxtConsolaSalidaX64.Location = new System.Drawing.Point(27, 786);
+            this.rtxtConsolaSalidaX64.Name = "rtxtConsolaSalidaX64";
+            this.rtxtConsolaSalidaX64.ReadOnly = true;
+            this.rtxtConsolaSalidaX64.Size = new System.Drawing.Size(1040, 385);
+            this.rtxtConsolaSalidaX64.TabIndex = 7;
+            this.rtxtConsolaSalidaX64.Text = "";
+            this.rtxtConsolaSalidaX64.WordWrap = false;
+            // 
+            // lblSegmentosMemoriaX64
+            // 
+            this.lblSegmentosMemoriaX64.AutoSize = true;
+            this.lblSegmentosMemoriaX64.Location = new System.Drawing.Point(1090, 58);
+            this.lblSegmentosMemoriaX64.Name = "lblSegmentosMemoriaX64";
+            this.lblSegmentosMemoriaX64.Size = new System.Drawing.Size(610, 20);
+            this.lblSegmentosMemoriaX64.TabIndex = 8;
+            this.lblSegmentosMemoriaX64.Text = "Administración de Memoria - Segmentos PE32+ (.text, .rdata, .data, Stack):";
+            // 
+            // dgvSegmentosMemoria
+            // 
+            this.dgvSegmentosMemoria.AllowUserToAddRows = false;
+            this.dgvSegmentosMemoria.AllowUserToDeleteRows = false;
+            this.dgvSegmentosMemoria.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            this.dgvSegmentosMemoria.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            this.dgvSegmentosMemoria.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
+            this.colSegNombre,
+            this.colSegInicio,
+            this.colSegUsado,
+            this.colSegPermisos,
+            this.colSegProposito});
+            this.dgvSegmentosMemoria.Location = new System.Drawing.Point(1090, 84);
+            this.dgvSegmentosMemoria.Name = "dgvSegmentosMemoria";
+            this.dgvSegmentosMemoria.ReadOnly = true;
+            this.dgvSegmentosMemoria.RowHeadersWidth = 51;
+            this.dgvSegmentosMemoria.Size = new System.Drawing.Size(885, 250);
+            this.dgvSegmentosMemoria.TabIndex = 9;
+            // 
+            // colSegNombre
+            // 
+            this.colSegNombre.FillWeight = 85F;
+            this.colSegNombre.HeaderText = "Segmento";
+            this.colSegNombre.MinimumWidth = 8;
+            this.colSegNombre.Name = "colSegNombre";
+            this.colSegNombre.ReadOnly = true;
+            // 
+            // colSegInicio
+            // 
+            this.colSegInicio.FillWeight = 85F;
+            this.colSegInicio.HeaderText = "Dir. Inicio";
+            this.colSegInicio.MinimumWidth = 8;
+            this.colSegInicio.Name = "colSegInicio";
+            this.colSegInicio.ReadOnly = true;
+            // 
+            // colSegUsado
+            // 
+            this.colSegUsado.FillWeight = 45F;
+            this.colSegUsado.HeaderText = "Usado (B)";
+            this.colSegUsado.MinimumWidth = 8;
+            this.colSegUsado.Name = "colSegUsado";
+            this.colSegUsado.ReadOnly = true;
+            // 
+            // colSegPermisos
+            // 
+            this.colSegPermisos.FillWeight = 75F;
+            this.colSegPermisos.HeaderText = "Permisos";
+            this.colSegPermisos.MinimumWidth = 8;
+            this.colSegPermisos.Name = "colSegPermisos";
+            this.colSegPermisos.ReadOnly = true;
+            // 
+            // colSegProposito
+            // 
+            this.colSegProposito.FillWeight = 155F;
+            this.colSegProposito.HeaderText = "Propósito";
+            this.colSegProposito.MinimumWidth = 8;
+            this.colSegProposito.Name = "colSegProposito";
+            this.colSegProposito.ReadOnly = true;
+            // 
+            // lblAsignacionesMemoriaX64
+            // 
+            this.lblAsignacionesMemoriaX64.AutoSize = true;
+            this.lblAsignacionesMemoriaX64.Location = new System.Drawing.Point(1090, 350);
+            this.lblAsignacionesMemoriaX64.Name = "lblAsignacionesMemoriaX64";
+            this.lblAsignacionesMemoriaX64.Size = new System.Drawing.Size(610, 20);
+            this.lblAsignacionesMemoriaX64.TabIndex = 10;
+            this.lblAsignacionesMemoriaX64.Text = "Asignación de Variables en Memoria (.data RIP-relativo y Stack Frames [rbp - offset]):";
+            // 
+            // dgvAsignacionesMemoria
+            // 
+            this.dgvAsignacionesMemoria.AllowUserToAddRows = false;
+            this.dgvAsignacionesMemoria.AllowUserToDeleteRows = false;
+            this.dgvAsignacionesMemoria.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            this.dgvAsignacionesMemoria.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            this.dgvAsignacionesMemoria.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
+            this.colMemSimbolo,
+            this.colMemTipo,
+            this.colMemAmbito,
+            this.colMemSegmento,
+            this.colMemUbicacion,
+            this.colMemDir,
+            this.colMemTam});
+            this.dgvAsignacionesMemoria.Location = new System.Drawing.Point(1090, 376);
+            this.dgvAsignacionesMemoria.Name = "dgvAsignacionesMemoria";
+            this.dgvAsignacionesMemoria.ReadOnly = true;
+            this.dgvAsignacionesMemoria.RowHeadersWidth = 51;
+            this.dgvAsignacionesMemoria.Size = new System.Drawing.Size(885, 368);
+            this.dgvAsignacionesMemoria.TabIndex = 11;
+            // 
+            // colMemSimbolo
+            // 
+            this.colMemSimbolo.FillWeight = 60F;
+            this.colMemSimbolo.HeaderText = "Símbolo";
+            this.colMemSimbolo.MinimumWidth = 8;
+            this.colMemSimbolo.Name = "colMemSimbolo";
+            this.colMemSimbolo.ReadOnly = true;
+            // 
+            // colMemTipo
+            // 
+            this.colMemTipo.FillWeight = 45F;
+            this.colMemTipo.HeaderText = "Tipo";
+            this.colMemTipo.MinimumWidth = 8;
+            this.colMemTipo.Name = "colMemTipo";
+            this.colMemTipo.ReadOnly = true;
+            // 
+            // colMemAmbito
+            // 
+            this.colMemAmbito.FillWeight = 75F;
+            this.colMemAmbito.HeaderText = "Ámbito";
+            this.colMemAmbito.MinimumWidth = 8;
+            this.colMemAmbito.Name = "colMemAmbito";
+            this.colMemAmbito.ReadOnly = true;
+            // 
+            // colMemSegmento
+            // 
+            this.colMemSegmento.FillWeight = 60F;
+            this.colMemSegmento.HeaderText = "Segmento";
+            this.colMemSegmento.MinimumWidth = 8;
+            this.colMemSegmento.Name = "colMemSegmento";
+            this.colMemSegmento.ReadOnly = true;
+            // 
+            // colMemUbicacion
+            // 
+            this.colMemUbicacion.FillWeight = 80F;
+            this.colMemUbicacion.HeaderText = "Ubicación";
+            this.colMemUbicacion.MinimumWidth = 8;
+            this.colMemUbicacion.Name = "colMemUbicacion";
+            this.colMemUbicacion.ReadOnly = true;
+            // 
+            // colMemDir
+            // 
+            this.colMemDir.FillWeight = 115F;
+            this.colMemDir.HeaderText = "Dirección / Offset";
+            this.colMemDir.MinimumWidth = 8;
+            this.colMemDir.Name = "colMemDir";
+            this.colMemDir.ReadOnly = true;
+            // 
+            // colMemTam
+            // 
+            this.colMemTam.FillWeight = 35F;
+            this.colMemTam.HeaderText = "Bytes";
+            this.colMemTam.MinimumWidth = 8;
+            this.colMemTam.Name = "colMemTam";
+            this.colMemTam.ReadOnly = true;
+            // 
+            // lblMapaMemoriaX64
+            // 
+            this.lblMapaMemoriaX64.AutoSize = true;
+            this.lblMapaMemoriaX64.Location = new System.Drawing.Point(1090, 760);
+            this.lblMapaMemoriaX64.Name = "lblMapaMemoriaX64";
+            this.lblMapaMemoriaX64.Size = new System.Drawing.Size(550, 20);
+            this.lblMapaMemoriaX64.TabIndex = 12;
+            this.lblMapaMemoriaX64.Text = "Resumen de Administración de Memoria, Marcos de Pila y Convención ABI x64:";
+            // 
+            // rtxtResumenMemoriaX64
+            // 
+            this.rtxtResumenMemoriaX64.Font = new System.Drawing.Font("Consolas", 9.5F);
+            this.rtxtResumenMemoriaX64.Location = new System.Drawing.Point(1090, 786);
+            this.rtxtResumenMemoriaX64.Name = "rtxtResumenMemoriaX64";
+            this.rtxtResumenMemoriaX64.ReadOnly = true;
+            this.rtxtResumenMemoriaX64.Size = new System.Drawing.Size(885, 385);
+            this.rtxtResumenMemoriaX64.TabIndex = 13;
+            this.rtxtResumenMemoriaX64.Text = "";
+            this.rtxtResumenMemoriaX64.WordWrap = false;
+            // 
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 20F);
@@ -1846,7 +2518,7 @@
             this.Controls.Add(this.tabControlPrincipal);
             this.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.Name = "Form1";
-            this.Text = "Analizador Léxico, Sintáctico, Semántico, Código Intermedio y Optimización";
+            this.Text = "Analizador Léxico, Sintáctico, Semántico, Código Intermedio, Optimización y Código Objeto";
             this.Load += new System.EventHandler(this.Form1_Load);
             this.KeyDown += new System.Windows.Forms.KeyEventHandler(this.Form1_KeyDown);
             this.tabControlPrincipal.ResumeLayout(false);
@@ -1879,6 +2551,15 @@
             ((System.ComponentModel.ISupportInitialize)(this.dgvCostosEjecucion)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.dgvCriteriosMejora)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.dgvFlujoDatos)).EndInit();
+            this.tabPageCodigoObjeto.ResumeLayout(false);
+            this.tabPageCodigoObjeto.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.dgvDescriptorRegistros)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.dgvBitacoraRegistros)).EndInit();
+            this.tabPageMaquinaMemoria.ResumeLayout(false);
+            this.tabPageMaquinaMemoria.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.dgvLenguajeMaquina)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.dgvSegmentosMemoria)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.dgvAsignacionesMemoria)).EndInit();
             this.ResumeLayout(false);
 
         }
@@ -2039,5 +2720,64 @@
         private System.Windows.Forms.DataGridViewTextBoxColumn colFlujoOut;
         private System.Windows.Forms.Label lblGrafoCFG;
         private System.Windows.Forms.RichTextBox rtxtGrafoCFG;
+        private System.Windows.Forms.Button btnCodigoObjeto;
+        private System.Windows.Forms.TabPage tabPageCodigoObjeto;
+        private System.Windows.Forms.Label lblArqObjeto;
+        private System.Windows.Forms.Button btnGenerarObjeto;
+        private System.Windows.Forms.Button btnExportarAsm;
+        private System.Windows.Forms.Label lblDescriptorReg;
+        private System.Windows.Forms.DataGridView dgvDescriptorRegistros;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colRegNombre;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colRegTamano;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colRegRol;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colRegContenido;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colRegEstado;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colRegUsos;
+        private System.Windows.Forms.Label lblBitacoraReg;
+        private System.Windows.Forms.DataGridView dgvBitacoraRegistros;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colBitPaso;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colBitOrigen;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colBitRegistro;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colBitContenido;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colBitAccion;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colBitExplicacion;
+        private System.Windows.Forms.Label lblEnsambladorX64;
+        private System.Windows.Forms.RichTextBox rtxtEnsambladorX64;
+        private System.Windows.Forms.Label lblResumenObjeto;
+        private System.Windows.Forms.RichTextBox rtxtResumenObjeto;
+        private System.Windows.Forms.TabPage tabPageMaquinaMemoria;
+        private System.Windows.Forms.Label lblInfoEjecutableX64;
+        private System.Windows.Forms.Button btnEjecutarExeX64;
+        private System.Windows.Forms.Button btnAbrirConsolaExeX64;
+        private System.Windows.Forms.Button btnGuardarExeX64;
+        private System.Windows.Forms.Label lblLenguajeMaquinaX64;
+        private System.Windows.Forms.DataGridView dgvLenguajeMaquina;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colMaqNum;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colMaqDir;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colMaqEtiq;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colMaqAsm;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colMaqHex;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colMaqBin;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colMaqTam;
+        private System.Windows.Forms.Label lblConsolaSalidaX64;
+        private System.Windows.Forms.RichTextBox rtxtConsolaSalidaX64;
+        private System.Windows.Forms.Label lblSegmentosMemoriaX64;
+        private System.Windows.Forms.DataGridView dgvSegmentosMemoria;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colSegNombre;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colSegInicio;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colSegUsado;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colSegPermisos;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colSegProposito;
+        private System.Windows.Forms.Label lblAsignacionesMemoriaX64;
+        private System.Windows.Forms.DataGridView dgvAsignacionesMemoria;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colMemSimbolo;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colMemTipo;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colMemAmbito;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colMemSegmento;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colMemUbicacion;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colMemDir;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colMemTam;
+        private System.Windows.Forms.Label lblMapaMemoriaX64;
+        private System.Windows.Forms.RichTextBox rtxtResumenMemoriaX64;
     }
 }

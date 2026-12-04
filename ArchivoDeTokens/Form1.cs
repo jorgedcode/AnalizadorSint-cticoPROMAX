@@ -26,7 +26,7 @@ namespace ArchivoDeTokens
         {
             InitializeComponent();
             CargarMatrizEnMemoria();
-            lblEquipo.Text = "Equipo\nHiram García Guerra. #23100161\nJorge Arturo Mata Camacho. #C21100514\nReynaldo Daniel Reyes Parra. #23100202\n\nVersión: 2.3.2.3";
+            lblEquipo.Text = "Equipo\nHiram García Guerra. #23100161\nJorge Arturo Mata Camacho. #C21100514\nReynaldo Daniel Reyes Parra. #23100202\n\nVersión: 2.4.4 X86 64";
             rtxTokens.Text = "1\n";
             rtxLineasCodigo.Text = "1\n";
 
@@ -171,6 +171,7 @@ namespace ArchivoDeTokens
         private List<string> pasosTraza = new List<string>();
         private ResultadoCodigoIntermedio _ultimoCodigoIntermedio = null;
         private ResultadoOptimizacion _ultimaOptimizacion = null;
+        private ResultadoCodigoObjeto _ultimoCodigoObjeto = null;
 
         private void AsignarMemoria(Simbolo sim)
         {
@@ -2675,6 +2676,7 @@ namespace ArchivoDeTokens
             pasosTraza.Clear();
             _ultimoCodigoIntermedio = null;
             _ultimaOptimizacion = null;
+            _ultimoCodigoObjeto = null;
 
             foreach (var sim in listaSimbolos)
             {
@@ -2770,7 +2772,7 @@ namespace ArchivoDeTokens
                     EjecutarYCargarOptimizacion();
                     rtxtAnSint.AppendText("\r\n" + _ultimoCodigoIntermedio.ResumenCompleto);
 
-                    MessageBox.Show("¡Análisis Sintáctico y Semántico Exitoso!\nEl código cumple con todas las reglas gramaticales y las pestañas de Código Intermedio, Optimización, Costos y Flujo de Datos han sido actualizadas.", "Sintaxis Correcta", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show("Análisis Sintáctico y Semántico Exitoso.\nEl código cumple con todas las reglas gramaticales y las pestañas de Código Intermedio, Optimización, Costos, Flujo de Datos y Código Objeto (x64) han sido actualizadas.", "Sintaxis Correcta", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     await MostrarTrazaAnimada();
                 }
             }
@@ -3057,6 +3059,7 @@ namespace ArchivoDeTokens
             var optimizador = new OptimizadorCodigo(_ultimoCodigoIntermedio, tokensSintacticosObj, listaSimbolos, palabrasReservadas);
             _ultimaOptimizacion = optimizador.OptimizarTodo();
             CargarDatosOptimizacionEnPestanas();
+            EjecutarYCargarCodigoObjeto();
         }
 
         private void CargarDatosOptimizacionEnPestanas()
@@ -3206,6 +3209,386 @@ namespace ArchivoDeTokens
                 {
                     File.WriteAllText(sfd.FileName, _ultimaOptimizacion.ResumenEjecutivo);
                     MessageBox.Show("Reporte de Optimización, Costos y Flujo de Datos guardado exitosamente.", "Exportación Completa", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+            }
+        }
+
+        // =========================================================================
+        // MÓDULO DE GENERACIÓN DE CÓDIGO OBJETO (PARTE 1: REGISTROS Y ENSAMBLADOR x64)
+        // =========================================================================
+        private void btnCodigoObjeto_Click(object sender, EventArgs e)
+        {
+            if (contE > 0)
+            {
+                MessageBox.Show("No se puede generar el Código Objeto porque existen Errores Léxicos.", "Errores Léxicos Detectados", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(rtxtTokens.Text))
+            {
+                MessageBox.Show("Primero debe ejecutar el Analizador Léxico y el Analizador Sintáctico.", "Fase Previa Requerida", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+                return;
+            }
+
+            if (tokensSintacticosObj.Count == 0)
+            {
+                MessageBox.Show("Ejecute primero el Analizador Sintáctico para validar el programa antes de generar el Código Objeto.", "Análisis Sintáctico Requerido", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            if (listaErroresSintacticos.Count > 0)
+            {
+                MessageBox.Show($"No se puede generar el Código Objeto porque el programa contiene {listaErroresSintacticos.Count} error(es) sintáctico(s)/semántico(s).", "Errores Sintácticos/Semánticos", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (_ultimoCodigoIntermedio == null)
+            {
+                var generadorCI = new GeneradorCodigoIntermedio(tokensSintacticosObj, listaSimbolos, palabrasReservadas);
+                _ultimoCodigoIntermedio = generadorCI.GenerarTodo();
+                CargarDatosCodigoIntermedioEnPestanas();
+            }
+
+            if (_ultimaOptimizacion == null)
+            {
+                EjecutarYCargarOptimizacion();
+            }
+            else
+            {
+                EjecutarYCargarCodigoObjeto();
+            }
+
+            tabControlPrincipal.SelectedTab = tabPageCodigoObjeto;
+        }
+
+        private void EjecutarYCargarCodigoObjeto()
+        {
+            if (_ultimaOptimizacion == null) return;
+
+            string codigoFuenteParaObjeto = !string.IsNullOrWhiteSpace(_ultimaOptimizacion.CodigoFuenteOptimizado)
+                ? _ultimaOptimizacion.CodigoFuenteOptimizado
+                : rtxtCodigo.Text;
+
+            var generadorObjeto = new GeneradorCodigoObjeto(
+                codigoFuenteParaObjeto,
+                _ultimaOptimizacion.CuadruplosOptimizados,
+                listaSimbolos);
+
+            _ultimoCodigoObjeto = generadorObjeto.GenerarTodo();
+            CargarDatosCodigoObjetoEnPestanas();
+        }
+
+        private void CargarDatosCodigoObjetoEnPestanas()
+        {
+            if (_ultimoCodigoObjeto == null) return;
+
+            // --- Pestaña 8: Registros y Ensamblador x86-64 ---
+            dgvDescriptorRegistros.Rows.Clear();
+            foreach (var r in _ultimoCodigoObjeto.DescriptorRegistros)
+            {
+                int idx = dgvDescriptorRegistros.Rows.Add(
+                    r.Nombre,
+                    r.Tamano,
+                    r.RolWindowsX64,
+                    r.VariableAlojada,
+                    r.Estado,
+                    r.VecesUsado);
+
+                if (r.EsReservado)
+                {
+                    dgvDescriptorRegistros.Rows[idx].Cells[4].Style.BackColor = Color.FromArgb(230, 236, 245);
+                }
+                else if (r.VecesUsado > 0)
+                {
+                    dgvDescriptorRegistros.Rows[idx].Cells[5].Style.BackColor = Color.FromArgb(220, 245, 225);
+                }
+            }
+
+            dgvBitacoraRegistros.Rows.Clear();
+            foreach (var p in _ultimoCodigoObjeto.BitacoraRegistros)
+            {
+                int idx = dgvBitacoraRegistros.Rows.Add(
+                    p.Paso,
+                    p.InstruccionOrigen,
+                    p.RegistroAsignado,
+                    p.Contenido,
+                    p.Accion,
+                    p.Explicacion);
+
+                if (p.Accion.Contains("Reutiliz"))
+                {
+                    dgvBitacoraRegistros.Rows[idx].Cells[4].Style.BackColor = Color.FromArgb(220, 245, 225);
+                }
+                else if (p.Accion.Contains("Spill"))
+                {
+                    dgvBitacoraRegistros.Rows[idx].Cells[4].Style.BackColor = Color.FromArgb(255, 235, 210);
+                }
+            }
+
+            rtxtEnsambladorX64.Text = _ultimoCodigoObjeto.CodigoEnsambladorX64 ?? "";
+            rtxtResumenObjeto.Text = _ultimoCodigoObjeto.ResumenRegistros ?? "";
+
+            // --- Pestaña 9: Lenguaje Máquina, Administración de Memoria y Consola .EXE ---
+            dgvLenguajeMaquina.Rows.Clear();
+            foreach (var inst in _ultimoCodigoObjeto.InstruccionesMaquina)
+            {
+                dgvLenguajeMaquina.Rows.Add(
+                    inst.NumeroInstruccion,
+                    inst.DireccionHex,
+                    inst.Etiqueta,
+                    inst.InstruccionEnsamblador,
+                    inst.CodigoHexadecimal,
+                    inst.CodigoBinario,
+                    inst.TamanoBytes);
+            }
+
+            dgvSegmentosMemoria.Rows.Clear();
+            foreach (var seg in _ultimoCodigoObjeto.SegmentosMemoria)
+            {
+                dgvSegmentosMemoria.Rows.Add(
+                    seg.NombreSegmento,
+                    seg.DireccionInicioHex,
+                    seg.TamanoUsadoBytes,
+                    seg.Permisos,
+                    seg.Proposito);
+            }
+
+            dgvAsignacionesMemoria.Rows.Clear();
+            foreach (var mem in _ultimoCodigoObjeto.AsignacionesMemoria)
+            {
+                int idx = dgvAsignacionesMemoria.Rows.Add(
+                    mem.NombreSimbolo,
+                    mem.TipoDato,
+                    mem.Ambito,
+                    mem.Segmento,
+                    mem.UbicacionEnsamblador,
+                    mem.DireccionVirtualOOffset,
+                    mem.TamanoBytes);
+
+                if (mem.Segmento == "Stack Frame")
+                {
+                    dgvAsignacionesMemoria.Rows[idx].Cells[3].Style.BackColor = Color.FromArgb(225, 238, 255);
+                }
+            }
+
+            rtxtResumenMemoriaX64.Text = _ultimoCodigoObjeto.ResumenMemoria ?? "";
+            lblInfoEjecutableX64.Text = $"Ejecutable Nativo PE32+ x86-64 listo ({_ultimoCodigoObjeto.BytesEjecutablePE64.Length} bytes | {_ultimoCodigoObjeto.InstruccionesMaquina.Count} instrucciones)";
+            rtxtConsolaSalidaX64.Text = "Ejecutable nativo PE32+ de 64 bits generado correctamente.\r\nPresione 'Ejecutar .EXE (Consola Integrada)' o 'Abrir .EXE en Consola Windows' para correr el programa.";
+        }
+
+        private string EscribirEjecutableTemporalPE64()
+        {
+            string carpetaSalida = Path.Combine(Application.StartupPath, "EjecutablesGenerados");
+            Directory.CreateDirectory(carpetaSalida);
+            string rutaExe = Path.Combine(carpetaSalida, $"Programa_x64_{DateTime.Now:yyyyMMdd_HHmmss_fff}.exe");
+            File.WriteAllBytes(rutaExe, _ultimoCodigoObjeto.BytesEjecutablePE64);
+            return rutaExe;
+        }
+
+        private void btnGuardarExeX64_Click(object sender, EventArgs e)
+        {
+            if (_ultimoCodigoObjeto == null || _ultimoCodigoObjeto.BytesEjecutablePE64 == null || _ultimoCodigoObjeto.BytesEjecutablePE64.Length == 0)
+            {
+                MessageBox.Show("Primero genere el Código Objeto (x64) antes de guardar el ejecutable.", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            using (SaveFileDialog sfd = new SaveFileDialog())
+            {
+                sfd.Filter = "Ejecutable Windows 64 bits (*.exe)|*.exe";
+                sfd.FileName = "Programa_x64.exe";
+                sfd.DefaultExt = "exe";
+                if (sfd.ShowDialog() == DialogResult.OK)
+                {
+                    File.WriteAllBytes(sfd.FileName, _ultimoCodigoObjeto.BytesEjecutablePE64);
+                    MessageBox.Show($"Ejecutable nativo de Windows 11 (64 bits PE32+) guardado en:\n{sfd.FileName}\n\nTamaño: {_ultimoCodigoObjeto.BytesEjecutablePE64.Length} bytes.", "Ejecutable Generado", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+            }
+        }
+
+        private void btnEjecutarExeX64_Click(object sender, EventArgs e)
+        {
+            if (_ultimoCodigoObjeto == null || _ultimoCodigoObjeto.BytesEjecutablePE64 == null || _ultimoCodigoObjeto.BytesEjecutablePE64.Length == 0)
+            {
+                MessageBox.Show("Primero genere el Código Objeto (x64) antes de ejecutar el programa.", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            if (_ultimoCodigoObjeto.UsaEntradaUsuario)
+            {
+                // Ejecutar en consola integrada usando el Ejecutor x86-64 interactivo (pide cada valor de VIENE por ventana)
+                EjecutarEnEjecutorIntegradoX64(motivoRespaldo: "Modo interactivo integrado para entrada por teclado (VIENE).");
+                return;
+            }
+
+            try
+            {
+                string rutaExe = EscribirEjecutableTemporalPE64();
+                var cronometro = System.Diagnostics.Stopwatch.StartNew();
+
+                var psi = new System.Diagnostics.ProcessStartInfo
+                {
+                    FileName = rutaExe,
+                    UseShellExecute = false,
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true,
+                    CreateNoWindow = true
+                };
+
+                using (var proceso = System.Diagnostics.Process.Start(psi))
+                {
+                    string salidaEstandar = proceso.StandardOutput.ReadToEnd();
+                    string salidaError = proceso.StandardError.ReadToEnd();
+                    bool terminoATiempo = proceso.WaitForExit(8000);
+                    cronometro.Stop();
+
+                    if (!terminoATiempo)
+                    {
+                        try { proceso.Kill(); } catch { }
+                        rtxtConsolaSalidaX64.Text = "ADVERTENCIA: El ejecutable excedio el tiempo limite de 8 segundos (posible ciclo infinito) y fue detenido.";
+                        return;
+                    }
+
+                    var sbConsola = new StringBuilder();
+                    sbConsola.AppendLine($"> {rutaExe}");
+                    sbConsola.AppendLine("--------------------------------------------------------------------");
+                    sbConsola.AppendLine(string.IsNullOrEmpty(salidaEstandar) ? "(El programa finalizo sin imprimir texto mediante VA)" : salidaEstandar.TrimEnd());
+                    if (!string.IsNullOrWhiteSpace(salidaError))
+                    {
+                        sbConsola.AppendLine("[STDERR] " + salidaError);
+                    }
+                    sbConsola.AppendLine("--------------------------------------------------------------------");
+                    sbConsola.AppendLine($"Proceso nativo x86-64 finalizado | ExitCode = {proceso.ExitCode} | Tiempo = {cronometro.ElapsedMilliseconds} ms");
+                    rtxtConsolaSalidaX64.Text = sbConsola.ToString();
+                }
+            }
+            catch (Win32Exception w32ex)
+            {
+                // Si Windows 11 Smart App Control bloquea el .exe sin firma en disco, ejecutar el mismo codigo maquina en el Ejecutor x86-64 integrado
+                EjecutarEnEjecutorIntegradoX64(motivoRespaldo: $"Windows 11 Control de aplicaciones bloqueo el .exe sin firma ({w32ex.Message}). Ejecutando el codigo maquina x86-64 generado en el Ejecutor x64 integrado:");
+            }
+            catch (Exception ex)
+            {
+                rtxtConsolaSalidaX64.Text = "Error al ejecutar el archivo PE32+ nativo: " + ex.Message;
+            }
+        }
+
+        private void EjecutarEnEjecutorIntegradoX64(string motivoRespaldo)
+        {
+            try
+            {
+                var cronometro = System.Diagnostics.Stopwatch.StartNew();
+                var ejecutor = new EjecutorMaquinaX64();
+                var resExec = ejecutor.Ejecutar(
+                    _ultimoCodigoObjeto.InstruccionesMaquina,
+                    _ultimoCodigoObjeto.EntradasSeccionDatos,
+                    salidaActual => SolicitarEntradaTecladoModal(salidaActual));
+                cronometro.Stop();
+
+                var sb = new StringBuilder();
+                if (!string.IsNullOrWhiteSpace(motivoRespaldo))
+                {
+                    sb.AppendLine("[EJECUTOR x86-64] " + motivoRespaldo);
+                }
+                sb.AppendLine("--------------------------------------------------------------------");
+                sb.AppendLine(string.IsNullOrWhiteSpace(resExec.SalidaConsola)
+                    ? "(El programa finalizo sin imprimir texto mediante VA)"
+                    : resExec.SalidaConsola.TrimEnd());
+                sb.AppendLine("--------------------------------------------------------------------");
+                sb.AppendLine($"Ejecucion x86-64 finalizada | ExitCode = {resExec.CodigoSalida} | Instrucciones ejecutadas = {resExec.InstruccionesEjecutadas} | Tiempo = {cronometro.ElapsedMilliseconds} ms");
+                if (resExec.RegistrosFinales.Count > 0)
+                {
+                    sb.AppendLine("Registros finales: " + string.Join("  ", resExec.RegistrosFinales.Select(kv => $"{kv.Key}={kv.Value}")));
+                }
+                rtxtConsolaSalidaX64.Text = sb.ToString();
+            }
+            catch (Exception ex)
+            {
+                rtxtConsolaSalidaX64.Text = "Error en el Ejecutor x86-64 integrado: " + ex.Message;
+            }
+        }
+
+        private string SolicitarEntradaTecladoModal(string salidaPrevia)
+        {
+            string ultimaLinea = "";
+            if (!string.IsNullOrWhiteSpace(salidaPrevia))
+            {
+                var lineas = salidaPrevia.Split(new[] { "\r\n", "\n" }, StringSplitOptions.RemoveEmptyEntries);
+                if (lineas.Length > 0) ultimaLinea = lineas[lineas.Length - 1];
+            }
+
+            using (Form dialogo = new Form())
+            {
+                dialogo.Width = 460;
+                dialogo.Height = 185;
+                dialogo.FormBorderStyle = FormBorderStyle.FixedDialog;
+                dialogo.Text = "Entrada por Teclado (VIENE - ReadFile x64)";
+                dialogo.StartPosition = FormStartPosition.CenterParent;
+                dialogo.MaximizeBox = false;
+                dialogo.MinimizeBox = false;
+
+                Label lbl = new Label
+                {
+                    Left = 18,
+                    Top = 16,
+                    Width = 410,
+                    Height = 36,
+                    Text = string.IsNullOrEmpty(ultimaLinea) ? "Ingresa el valor solicitado:" : ultimaLinea
+                };
+                TextBox txt = new TextBox { Left = 18, Top = 58, Width = 406, Font = new Font("Consolas", 11F) };
+                Button btnOk = new Button { Text = "Aceptar", Left = 324, Width = 100, Top = 100, DialogResult = DialogResult.OK };
+                dialogo.Controls.Add(lbl);
+                dialogo.Controls.Add(txt);
+                dialogo.Controls.Add(btnOk);
+                dialogo.AcceptButton = btnOk;
+
+                return dialogo.ShowDialog(this) == DialogResult.OK ? txt.Text.Trim() : "0";
+            }
+        }
+
+        private void btnAbrirConsolaExeX64_Click(object sender, EventArgs e)
+        {
+            if (_ultimoCodigoObjeto == null || _ultimoCodigoObjeto.BytesEjecutablePE64 == null || _ultimoCodigoObjeto.BytesEjecutablePE64.Length == 0)
+            {
+                MessageBox.Show("Primero genere el Código Objeto (x64) antes de abrir el ejecutable.", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            try
+            {
+                string rutaExe = EscribirEjecutableTemporalPE64();
+                var psi = new System.Diagnostics.ProcessStartInfo
+                {
+                    FileName = "cmd.exe",
+                    Arguments = $"/k \"echo Ejecutando binario nativo x86-64: \"{rutaExe}\" & echo ---------------------------------------------------- & \"{rutaExe}\" & echo ---------------------------------------------------- & echo Proceso terminado con codigo %ERRORLEVEL%.\"",
+                    UseShellExecute = true
+                };
+                System.Diagnostics.Process.Start(psi);
+                rtxtConsolaSalidaX64.Text = $"Ejecutable nativo lanzado en ventana de Consola de Windows 11:\r\n{rutaExe}";
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("No se pudo abrir la consola de Windows: " + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void btnExportarAsm_Click(object sender, EventArgs e)
+        {
+            if (_ultimoCodigoObjeto == null || string.IsNullOrWhiteSpace(_ultimoCodigoObjeto.CodigoEnsambladorX64))
+            {
+                MessageBox.Show("Primero genere el Código Objeto (x64) antes de exportar el archivo ensamblador.", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            using (SaveFileDialog sfd = new SaveFileDialog())
+            {
+                sfd.Filter = "Archivo Ensamblador x64 (*.asm)|*.asm|Archivo de Texto (*.txt)|*.txt";
+                sfd.FileName = "Programa_x64.asm";
+                sfd.DefaultExt = "asm";
+                if (sfd.ShowDialog() == DialogResult.OK)
+                {
+                    File.WriteAllText(sfd.FileName, _ultimoCodigoObjeto.CodigoEnsambladorX64, new UTF8Encoding(false));
+                    MessageBox.Show("Archivo ensamblador x86-64 (.asm) guardado exitosamente.", "Exportación Completa", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
             }
         }
